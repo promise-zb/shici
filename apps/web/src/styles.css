@@ -56,12 +56,14 @@ body {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
 }
 
 .quota-toolbar {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -147,7 +149,13 @@ body {
 
 .article-table .ant-table-header table,
 .article-table .ant-table-body table {
+  width: 100% !important;
+  min-width: var(--table-width) !important;
   table-layout: fixed !important;
+}
+
+.article-table .ant-table-cell.col-cover {
+  inset-inline-start: var(--title-width) !important;
 }
 
 .article-table .ant-table-body {
@@ -228,10 +236,15 @@ body {
   white-space: nowrap;
 }
 
-.article-table .col-title {
-  overflow: visible;
+.article-table .ant-table-cell.col-title {
+  overflow: hidden;
   text-overflow: clip;
-  white-space: normal;
+  white-space: normal !important;
+}
+
+.article-table .ant-table-header,
+.article-table .ant-table-thead > tr > th {
+  background: #fafafa;
 }
 
 .article-table .col-cover,

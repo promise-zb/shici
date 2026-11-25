@@ -58,7 +58,7 @@ export function QuotaBoard() {
         loading={loading}
         dataSource={items}
         pagination={false}
-        scroll={{ x: "100%" }}
+        scroll={{ y: "100%" }}
         locale={{ emptyText: error ? " " : "还没有额度数据" }}
         columns={[
           { title: "接口", dataIndex: "name", width: "22%" },

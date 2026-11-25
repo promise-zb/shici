@@ -13,7 +13,7 @@ import {
   Typography,
 } from "antd";
 import { ReloadOutlined } from "@ant-design/icons";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { articleStatus, isDraftStale, matchingDraft, statusMark, type DraftCopy } from "./drafts";
 import { QuotaBoard } from "./Quotas";
 import type { CatalogFilter, LibraryItem, PreviewState } from "./types";
@@ -27,14 +27,18 @@ const DYNASTY_WIDTH = 64;
 const TIME_WIDTH = 172;
 const STATUS_WIDTH = 96;
 const ACTION_WIDTH = 228;
-const TABLE_WIDTH =
-  TITLE_WIDTH +
-  COVER_WIDTH +
-  AUTHOR_WIDTH +
-  DYNASTY_WIDTH +
-  TIME_WIDTH * 3 +
-  STATUS_WIDTH +
-  ACTION_WIDTH;
+const MIDDLE_WIDTHS = [AUTHOR_WIDTH, DYNASTY_WIDTH, TIME_WIDTH, TIME_WIDTH, TIME_WIDTH, STATUS_WIDTH];
+const TABLE_WIDTH = TITLE_WIDTH + COVER_WIDTH + ACTION_WIDTH + MIDDLE_WIDTHS.reduce((sum, width) => sum + width, 0);
+
+/** 宽屏多出来的宽度分给中间列，左右固定列保持原宽，避免封面和标题错开。 */
+function middleWidths(hostWidth: number): number[] {
+  const extra = Math.max(0, hostWidth - TABLE_WIDTH);
+  const base = MIDDLE_WIDTHS.reduce((sum, width) => sum + width, 0);
+  const widths = MIDDLE_WIDTHS.map((width) => width + Math.floor((extra * width) / base));
+  const assigned = widths.reduce((sum, width) => sum + width, 0);
+  widths[widths.length - 1] += extra - (assigned - base);
+  return widths;
+}
 
 const COLLECTION_TITLE: Record<string, string> = {
   songci300: "宋词三百首",
@@ -125,6 +129,23 @@ export function ArticleBoard({
 }) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [hostWidth, setHostWidth] = useState(0);
+  useEffect(() => {
+    if (quotaOpen) return;
+    const node = hostRef.current;
+    if (!node) return;
+    const apply = () => setHostWidth(node.clientWidth);
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [quotaOpen]);
+  const [authorWidth, dynastyWidth, createdWidth, writtenWidth, updatedWidth, statusWidth] = useMemo(
+    () => middleWidths(hostWidth),
+    [hostWidth],
+  );
+  const tableWidth = TITLE_WIDTH + COVER_WIDTH + ACTION_WIDTH + authorWidth + dynastyWidth + createdWidth + writtenWidth + updatedWidth + statusWidth;
   const scoped = useMemo(
     () => (collection ? items.filter((item) => item.collection === collection) : items),
     [collection, items],
@@ -211,13 +232,17 @@ export function ArticleBoard({
             onChange={(event) => onQuery(event.target.value)}
           />
         </div>
-        <div className="article-table-host">
+        <div
+          ref={hostRef}
+          className="article-table-host"
+          style={{ ["--title-width" as string]: `${TITLE_WIDTH}px`, ["--table-width" as string]: `${tableWidth}px` }}
+        >
         <Table<LibraryItem>
           className="article-table"
           rowKey={(item) => item.path ?? `missing:${item.collection}:${item.index}`}
           loading={booting}
           dataSource={visible}
-          scroll={{ x: TABLE_WIDTH, y: "100%" }}
+          scroll={{ x: tableWidth, y: "100%" }}
           pagination={{
             current: page,
             pageSize,
@@ -268,32 +293,32 @@ export function ArticleBoard({
             {
               title: "作者",
               dataIndex: "author",
-              width: AUTHOR_WIDTH,
+              width: authorWidth,
               render: (author: string) => author || "未署名",
             },
             {
               title: "朝代",
-              width: DYNASTY_WIDTH,
+              width: dynastyWidth,
               render: (_value, item) => dynastyOf(item.collection),
             },
             {
               title: "创建时间",
-              width: TIME_WIDTH,
+              width: createdWidth,
               render: (_value, item) => formatTime(item.createdAt),
             },
             {
               title: "成稿时间",
-              width: TIME_WIDTH,
+              width: writtenWidth,
               render: (_value, item) => formatTime(item.writtenAt),
             },
             {
               title: "更新时间",
-              width: TIME_WIDTH,
+              width: updatedWidth,
               render: (_value, item) => formatTime(matchingDraft(item, drafts)?.updatedAt),
             },
             {
               title: "是否成稿",
-              width: STATUS_WIDTH,
+              width: statusWidth,
               render: (_value, item) => {
                 const mark = statusMark(item, drafts);
                 return (
