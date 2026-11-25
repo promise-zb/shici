@@ -1,0 +1,20 @@
+{
+  "name": "@wechat-oa/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/cli.ts serve",
+    "wechat": "tsx src/cli.ts",
+    "test": "tsx --test src/article/songci.test.ts src/article/draft-mark.test.ts src/article/draft-links.test.ts src/article/draft-box.test.ts src/quota.test.ts src/client.test.ts src/http.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

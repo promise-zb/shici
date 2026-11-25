@@ -1,0 +1,26 @@
+{
+  "name": "wechat-oa",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/{cli,web}\" dev",
+    "cli": "tsx apps/cli/src/cli.ts serve",
+    "web": "pnpm --filter @wechat-oa/web dev",
+    "wechat": "tsx apps/cli/src/cli.ts",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "test": "pnpm --filter @wechat-oa/cli test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "build:web": "pnpm --filter @wechat-oa/web build"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "tsx": "^4.20.6"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.13.1"
+}
