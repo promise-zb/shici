@@ -11,7 +11,7 @@ const fixture = `# 宋词三百首鉴赏｜《宴山亭·北行见杏花》：�
 
 《宴山亭·北行见杏花》
 [宋] 赵佶
-裁剪冰绡，<春>。
+裁剪冰绡，轻叠数重，淡著燕脂匀注。新样靓妆。
 
 【注释】
 冰绡（xiāo）：洁白。
@@ -31,14 +31,18 @@ describe("宋词稿转草稿", () => {
     assert.ok(charLength(prepared.article.title) <= 32);
     assert.equal(prepared.notes.length, 0);
     assert.equal(prepared.article.digest, "杏花像剪裁好的洁白薄绢。");
-    assert.match(prepared.article.content, /裁剪冰绡，&lt;春&gt;。/);
+    assert.match(prepared.article.content, /font-size:17px;/);
+    assert.match(
+      prepared.article.content,
+      /align="left"[^>]*>裁剪冰绡，轻叠数重，淡著燕脂匀注。<\/p><p align="left"[^>]*>新样靓妆。/,
+    );
+    assert.doesNotMatch(prepared.article.content, /align="center"[^>]*>裁剪冰绡/);
     assert.match(
       prepared.article.content,
       /<section style="text-align:center;"><p align="center"[^>]*>《宴山亭·北行见杏花》<\/p><p align="center"[^>]*>\[宋\] 赵佶<\/p><\/section>/,
     );
     assert.doesNotMatch(prepared.article.content, /宋词三百首鉴赏/);
     assert.doesNotMatch(prepared.article.content, /宋词原文/);
-    assert.doesNotMatch(prepared.article.content, /align="center"[^>]*>裁剪冰绡/);
     assert.match(prepared.article.content, /【注释】/);
   });
 
@@ -55,12 +59,14 @@ describe("宋词稿转草稿", () => {
 
   it("宋诗标题同样保留前缀", () => {
     const prepared = articleFromSongciMarkdown(
-      `# 宋诗三百首鉴赏｜《山园小梅》：疏影横斜水清浅\n林逋咏梅。\n\n《山园小梅》\n[宋] 林逋\n众芳摇落独暄妍。\n【注释】\n暄妍：明丽。\n`,
+      `# 宋诗三百首鉴赏｜《山园小梅》：疏影横斜水清浅\n林逋咏梅。\n\n《山园小梅》\n[宋] 林逋\n众芳摇落独暄妍。\n疏影横斜，水清浅。\n【注释】\n暄妍：明丽。\n`,
       { thumbMediaId: "COVER" },
     );
     assert.equal(prepared.article.title, "宋诗三百首鉴赏｜《山园小梅》：疏影横斜水清浅");
     assert.doesNotMatch(prepared.article.content, /宋诗原文/);
     assert.match(prepared.article.content, /align="center"[^>]*>众芳摇落独暄妍。/);
+    assert.match(prepared.article.content, /align="center"[^>]*>疏影横斜，水清浅。/);
+    assert.doesNotMatch(prepared.article.content, /疏影横斜，<br>/);
     assert.doesNotMatch(prepared.article.content, /align="center"[^>]*>林逋咏梅。/);
     assert.doesNotMatch(prepared.article.content, /align="center"[^>]*>【注释】/);
     assert.doesNotMatch(prepared.article.content, /align="center"[^>]*>暄妍：明丽。/);

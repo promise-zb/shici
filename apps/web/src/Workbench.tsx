@@ -194,6 +194,38 @@ export function Workbench() {
     });
   }
 
+  function publishDrafted() {
+    const job = jobs[collection];
+    if (job?.running) return;
+    if (!status?.configured) {
+      message.warning("还没有配置公众号。");
+      return;
+    }
+    const ready = items.filter(
+      (item) =>
+        item.collection === collection &&
+        item.path &&
+        articleStatus(item, drafts) === "drafted" &&
+        matchingDraft(item, drafts),
+    );
+    if (ready.length === 0) {
+      message.info("没有可更新的草稿。");
+      return;
+    }
+    const missingCover = ready.filter((item) => !item.coverPath).length;
+    modal.confirm({
+      title: "按当前排版更新草稿",
+      content: `当前 ${ready.length} 篇都会写回原来的草稿，不会新增。${
+        missingCover > 0 ? `其中 ${missingCover} 篇没有封面，会跳过。` : ""
+      }`,
+      okText: "开始更新",
+      cancelText: "取消",
+      onOk: () => {
+        void runPublish(collection, ready);
+      },
+    });
+  }
+
   function setJob(collectionId: string, job: PublishJob) {
     setJobs((current) => ({ ...current, [collectionId]: job }));
   }
@@ -449,6 +481,7 @@ export function Workbench() {
         clearing={clearing?.running ?? false}
         refreshing={refreshing}
         onPublishWritten={publishWritten}
+        onPublishDrafted={publishDrafted}
         onRefresh={() => void refresh()}
         onStopPublish={() => {
           stopFlags.current[collection] = true;

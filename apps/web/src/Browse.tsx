@@ -14,7 +14,7 @@ import {
 } from "antd";
 import { ReloadOutlined } from "@ant-design/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { articleStatus, isDraftStale, matchingDraft, statusMark, type DraftCopy } from "./drafts";
+import { articleStatus, matchingDraft, statusMark, type DraftCopy } from "./drafts";
 import { QuotaBoard } from "./Quotas";
 import type { CatalogFilter, LibraryItem, PreviewState } from "./types";
 
@@ -97,6 +97,7 @@ export function ArticleBoard({
   onDeleteDraft,
   clearing,
   onPublishWritten,
+  onPublishDrafted,
   onRefresh,
   onStopPublish,
   quotaOpen,
@@ -122,6 +123,7 @@ export function ArticleBoard({
   onDeleteDraft: (item: LibraryItem) => void;
   clearing: boolean;
   onPublishWritten: () => void;
+  onPublishDrafted: () => void;
   onRefresh: () => void;
   onStopPublish: () => void;
   quotaOpen: boolean;
@@ -151,6 +153,10 @@ export function ArticleBoard({
     [collection, items],
   );
   const writtenCount = scoped.filter((item) => articleStatus(item, drafts) === "written").length;
+  const draftedCount = scoped.filter(
+    (item) => articleStatus(item, drafts) === "drafted" && item.path && matchingDraft(item, drafts),
+  ).length;
+  const batchCount = filter === "drafted" ? draftedCount : writtenCount;
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return scoped.filter((item) => {
@@ -204,19 +210,19 @@ export function ArticleBoard({
               { label: "已入草稿", value: "drafted" },
             ]}
           />
-          {filter === "written" ? (
+          {filter === "written" || filter === "drafted" ? (
             <Button
               className="batch-draft"
               danger={publishing}
-              disabled={!publishing && writtenCount === 0}
-              onClick={publishing ? onStopPublish : onPublishWritten}
+              disabled={!publishing && batchCount === 0}
+              onClick={publishing ? onStopPublish : filter === "drafted" ? onPublishDrafted : onPublishWritten}
             >
               {publishing ? (
-                `停止 ${publishProgress?.done ?? 0}/${publishProgress?.total ?? writtenCount}`
+                `停止 ${publishProgress?.done ?? 0}/${publishProgress?.total ?? batchCount}`
               ) : (
                 <>
                   全部写入草稿箱
-                  <span className="batch-draft-count">{writtenCount}</span>
+                  <span className="batch-draft-count">{batchCount}</span>
                 </>
               )}
             </Button>
@@ -335,13 +341,12 @@ export function ArticleBoard({
               className: "col-actions",
               render: (_value, item) => {
                 const copy = matchingDraft(item, drafts);
-                const stale = isDraftStale(item, copy);
                 return (
                   <Flex className="row-actions" align="center">
                     <Button
                       type="link"
                       size="small"
-                      disabled={Boolean(copy && !stale) || !item.path || publishing}
+                      disabled={!item.path || publishing}
                       loading={writingPath === item.path}
                       onClick={() => onPublishOne(item)}
                     >

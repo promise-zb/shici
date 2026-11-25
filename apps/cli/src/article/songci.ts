@@ -5,13 +5,19 @@ import { stripDraftMark } from "./draft-mark.js";
 
 const SECTION = /^【[^】]+】$/u;
 
-const BODY = "margin:0 0 14px;font-size:16px;line-height:1.9;color:#3a3a3a;letter-spacing:0.3px;";
-const HEAD = "margin:28px 0 12px;font-size:17px;line-height:1.7;font-weight:700;color:#1f1f1f;";
+const BODY =
+  "margin:0 0 14px;font-size:17px;line-height:1.9;color:#3a3a3a;letter-spacing:0.3px;text-align:left;";
+const HEAD =
+  "margin:28px 0 12px;font-size:17px;line-height:1.7;font-weight:700;color:#1f1f1f;text-align:left;";
 const CI_TITLE =
   "margin:4px 0 2px;font-size:17px;line-height:1.7;font-weight:700;color:#1f1f1f;text-align:center;";
-const CI_AUTHOR = "margin:0 0 16px;font-size:15px;line-height:1.7;color:#5c5348;text-align:center;";
-const POEM = "margin:0 0 10px;font-size:16px;line-height:2;color:#222;letter-spacing:0.4px;";
-const POEM_CENTER = `${POEM}text-align:center;`;
+const CI_AUTHOR = "margin:0 0 16px;font-size:17px;line-height:1.7;color:#5c5348;text-align:center;";
+const POEM_LINE =
+  "margin:0;font-size:17px;line-height:2;color:#222;letter-spacing:0.4px;text-align:left;";
+const POEM =
+  "margin:0 0 10px;font-size:17px;line-height:2;color:#222;letter-spacing:0.4px;text-align:left;";
+const POEM_CENTER =
+  "margin:0 0 10px;font-size:17px;line-height:2;color:#222;letter-spacing:0.4px;text-align:center;";
 const CI_TITLE_LINE = /^《[^》]+》$/u;
 const CI_AUTHOR_LINE = /^\[[^\]]+\]\s+\S/u;
 
@@ -170,6 +176,14 @@ function renderBlock(lines: string[], shi: boolean): string[] {
       );
       continue;
     }
+    if (poem && !centerPoem) {
+      const clauses = splitCiClauses(line).map(escapeHtml);
+      const linesHtml = clauses.map((clause, index) =>
+        leftParagraph(clause, index === clauses.length - 1 ? POEM : POEM_LINE),
+      );
+      html.push(`<section style="text-align:left;">${linesHtml.join("")}</section>`);
+      continue;
+    }
     html.push(
       centerPoem ? centeredParagraph(line, POEM_CENTER) : paragraph(line, poem ? POEM : BODY),
     );
@@ -177,8 +191,30 @@ function renderBlock(lines: string[], shi: boolean): string[] {
   return html;
 }
 
+const CI_CLAUSE = /[。！？]/u;
+
+/** 只在句末换行。逗号、顿号留在同一句里，例如「裁剪冰绡，轻叠数重，淡著燕脂匀注。」 */
+function splitCiClauses(line: string): string[] {
+  const clauses: string[] = [];
+  let current = "";
+  for (const char of line) {
+    current += char;
+    if (!CI_CLAUSE.test(char)) continue;
+    const clause = current.trim();
+    if (clause) clauses.push(clause);
+    current = "";
+  }
+  const rest = current.trim();
+  if (rest) clauses.push(rest);
+  return clauses.length > 0 ? clauses : [line];
+}
+
 function paragraph(text: string, style: string): string {
-  return `<p style="${style}">${escapeHtml(text)}</p>`;
+  return leftParagraph(escapeHtml(text), style);
+}
+
+function leftParagraph(html: string, style: string): string {
+  return `<p align="left" style="${style}">${html}</p>`;
 }
 
 function centeredParagraph(text: string, style: string): string {
