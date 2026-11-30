@@ -98,6 +98,52 @@ describe("宋词稿转草稿", () => {
     }
   });
 
+  it("元词标题保留前缀，词句靠左", () => {
+    const prepared = articleFromSongciMarkdown(
+      `# 元词一百首鉴赏｜《摸鱼儿·雁丘词》：问世间情是何物\n元好问葬雁于汾水。\n\n《摸鱼儿·雁丘词》\n[金] 元好问\n问世间、情是何物，直教生死相许？天南地北双飞客。\n横汾路，寂寞当年箫鼓。\n【注释】\n直教（jiào）：竟使。\n`,
+      { thumbMediaId: "COVER" },
+    );
+    assert.equal(prepared.article.title, "元词一百首鉴赏｜《摸鱼儿·雁丘词》：问世间情是何物");
+    assert.ok(charLength(prepared.article.title) <= 32);
+    assert.match(prepared.article.content, /align="left"[^>]*>问世间、情是何物，直教生死相许？/);
+    assert.match(
+      prepared.article.content,
+      /<section style="text-align:center;"><p align="center"[^>]*>《摸鱼儿·雁丘词》<\/p><p align="center"[^>]*>\[金\] 元好问<\/p><\/section>/,
+    );
+    assert.doesNotMatch(prepared.article.content, /align="center"[^>]*>问世间/);
+    assert.doesNotMatch(prepared.article.content, /元词原文/);
+  });
+
+  it("元诗标题按诗行居中", () => {
+    const prepared = articleFromSongciMarkdown(
+      `# 元诗一百首鉴赏｜《论诗三十首·其一》：先把清浊分开\n元好问要分清浊。\n\n《论诗三十首·其一》\n[金] 元好问\n汉谣魏什久纷纭，\n正体无人与细论。\n【注释】\n什（shí）：诗篇。\n`,
+      { thumbMediaId: "COVER" },
+    );
+    assert.equal(prepared.article.title, "元诗一百首鉴赏｜《论诗三十首·其一》：先把清浊分开");
+    assert.match(prepared.article.content, /align="center"[^>]*>汉谣魏什久纷纭，/);
+    assert.match(prepared.article.content, /align="center"[^>]*>正体无人与细论。/);
+    assert.match(prepared.article.content, /align="center"[^>]*>\[金\] 元好问/);
+    assert.doesNotMatch(prepared.article.content, /align="center"[^>]*>【注释】/);
+    assert.doesNotMatch(prepared.article.content, /align="center"[^>]*>元好问要分清浊。/);
+  });
+
+  it("元诗成稿按诗行居中，注释仍靠左", async () => {
+    const dir = join(workspaceRoot(), "collections/yuanshi100/article");
+    const files = (await readdir(dir)).filter((name) => name.endsWith(".md"));
+    assert.ok(files.length >= 1);
+    for (const name of files) {
+      const markdown = await readFile(join(dir, name), "utf8");
+      const prepared = articleFromSongciMarkdown(markdown, { thumbMediaId: "COVER" });
+      assert.ok(charLength(prepared.article.title) <= 32, name);
+      assert.match(prepared.article.title, /^元诗一百首鉴赏｜/, name);
+      assert.doesNotMatch(prepared.article.content, /元诗原文/);
+      assert.match(prepared.article.content, /align="center"[^>]*>\[(?:金|元)\] /);
+      assert.doesNotMatch(prepared.article.content, /align="center"[^>]*>【注释】/);
+      assert.doesNotMatch(prepared.article.content, /align="center"[^>]*>【译文】/);
+      assert.doesNotMatch(prepared.article.content, /align="center"[^>]*>【赏析】/);
+    }
+  });
+
   it("宋诗成稿按诗行居中，注释仍靠左", async () => {
     const dir = join(workspaceRoot(), "collections/songsi300/article");
     const files = (await readdir(dir)).filter((name) => name.endsWith(".md"));

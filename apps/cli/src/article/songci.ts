@@ -58,7 +58,7 @@ export function articleFromSongciMarkdown(
   const first = blocks[0];
   const intro = first && !first[0]?.startsWith("【") ? first.join("") : "";
   const digest = fitDigest(intro, options.digest, notes);
-  const content = render(blocks, heading.startsWith("宋诗三百首鉴赏"));
+  const content = render(blocks, isShiHeading(heading));
   return {
     article: {
       title,
@@ -100,7 +100,7 @@ function fitTitle(heading: string, override: string | undefined, notes: string[]
   const full = heading.trim();
   if (charLength(full) <= TITLE_MAX) return full;
   throw new ArticleFormatError(
-    `标题有 ${charLength(full)} 个字，公众号上限是 ${TITLE_MAX} 个字。请缩短冒号后面的副题，保留前面的「宋词三百首鉴赏｜」或「宋诗三百首鉴赏｜」。`,
+    `标题有 ${charLength(full)} 个字，公众号上限是 ${TITLE_MAX} 个字。请缩短冒号后面的副题，保留前面的「宋词三百首鉴赏｜」「宋诗三百首鉴赏｜」「元诗一百首鉴赏｜」「元词一百首鉴赏｜」或「元曲三百首鉴赏｜」。`,
   );
 }
 
@@ -116,6 +116,10 @@ function fitDigest(intro: string, override: string | undefined, notes: string[])
   const cut = Array.from(source).slice(0, DIGEST_MAX).join("");
   notes.push(`摘要已按 ${DIGEST_MAX} 个字截断。`);
   return cut;
+}
+
+function isShiHeading(heading: string): boolean {
+  return heading.startsWith("宋诗三百首鉴赏") || heading.startsWith("元诗一百首鉴赏");
 }
 
 function paragraphs(lines: string[]): string[][] {

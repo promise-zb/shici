@@ -43,11 +43,17 @@ function middleWidths(hostWidth: number): number[] {
 const COLLECTION_TITLE: Record<string, string> = {
   songci300: "宋词三百首",
   songsi300: "宋诗三百首",
+  yuanshi100: "元诗一百首",
+  yuanci100: "元词一百首",
+  yuanqu300: "元曲三百首",
 };
 
 const DYNASTY: Record<string, string> = {
   songci300: "宋",
   songsi300: "宋",
+  yuanshi100: "元",
+  yuanci100: "元",
+  yuanqu300: "元",
 };
 
 export function collectionTitle(id: string): string {
@@ -56,7 +62,7 @@ export function collectionTitle(id: string): string {
 
 export function collectionLabel(id: string): string {
   const title = collectionTitle(id);
-  return title.replace(/三百首$/, "") || title;
+  return title.replace(/(?:三百首|一百首)$/, "") || title;
 }
 
 export function dynastyOf(id: string): string {
