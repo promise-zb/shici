@@ -114,6 +114,16 @@ describe("宋词稿转草稿", () => {
     assert.doesNotMatch(prepared.article.content, /元词原文/);
   });
 
+  it("元词小序单独居中，不按句号拆开", () => {
+    const prepared = articleFromSongciMarkdown(
+      `# 元词一百首鉴赏｜《临江仙·去岁家山重九日》：舒州城下月\n吴澄泊船。\n\n《临江仙》\n[元] 吴澄\n「九日，舟泊安庆。得殊字」\n去岁家山重九日。如今景物几曾殊。\n胜友二三成草草。江涵万象碧霄虚。\n【注释】\n殊（shū）：不同。\n`,
+      { thumbMediaId: "COVER" },
+    );
+    assert.match(prepared.article.content, /align="center"[^>]*>「九日，舟泊安庆。得殊字」/);
+    assert.doesNotMatch(prepared.article.content, /align="left"[^>]*>「九日/);
+    assert.match(prepared.article.content, /align="left"[^>]*>去岁家山重九日。/);
+  });
+
   it("元诗标题按诗行居中", () => {
     const prepared = articleFromSongciMarkdown(
       `# 元诗一百首鉴赏｜《论诗三十首·其一》：先把清浊分开\n元好问要分清浊。\n\n《论诗三十首·其一》\n[金] 元好问\n汉谣魏什久纷纭，\n正体无人与细论。\n【注释】\n什（shí）：诗篇。\n`,

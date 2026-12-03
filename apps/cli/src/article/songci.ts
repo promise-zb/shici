@@ -20,6 +20,9 @@ const POEM_CENTER =
   "margin:0 0 10px;font-size:17px;line-height:2;color:#222;letter-spacing:0.4px;text-align:center;";
 const CI_TITLE_LINE = /^《[^》]+》$/u;
 const CI_AUTHOR_LINE = /^\[[^\]]+\]\s+\S/u;
+const CI_PREFACE_LINE = /^「[^」]*」$/u;
+const CI_PREFACE =
+  "margin:0 0 14px;font-size:15px;line-height:1.7;color:#6b6258;text-align:center;";
 
 export interface SongciDraftOptions {
   thumbMediaId: string;
@@ -177,6 +180,12 @@ function renderBlock(lines: string[], shi: boolean): string[] {
     if (poem && CI_AUTHOR_LINE.test(line)) {
       html.push(
         `<section style="text-align:center;">${centeredParagraph(line, CI_AUTHOR)}</section>`,
+      );
+      continue;
+    }
+    if (poem && CI_PREFACE_LINE.test(line)) {
+      html.push(
+        `<section style="text-align:center;">${centeredParagraph(line, CI_PREFACE)}</section>`,
       );
       continue;
     }
