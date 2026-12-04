@@ -4,6 +4,25 @@ import type { ServerResponse } from "node:http";
 import { extname, join, sep } from "node:path";
 import type { Connect, Plugin } from "vite";
 import { buildCollection, buildIndex } from "./load.ts";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  collectionBody,
+  collectionDescription,
+  collectionJsonLd,
+  configuredSiteOrigin,
+  firstCover,
+  homeBody,
+  pagePath,
+  pieceBody,
+  pieceDescription,
+  pieceJsonLd,
+  renderDocument,
+  renderRobots,
+  renderSitemap,
+  websiteJsonLd,
+  type SitemapEntry,
+} from "./seo.ts";
 import type { CollectionDetail } from "./types.ts";
 
 const TYPES: Record<string, string> = {
@@ -18,6 +37,7 @@ export function collectionsPlugin(workspaceRoot: string): Plugin {
   const collectionsRoot = join(workspaceRoot, "collections");
   const inflight = new Map<string, Promise<CollectionDetail | undefined>>();
   let outDir = "";
+  let building = false;
 
   function loadDetail(id: string): Promise<CollectionDetail | undefined> {
     const existing = inflight.get(id);
@@ -33,6 +53,7 @@ export function collectionsPlugin(workspaceRoot: string): Plugin {
     name: "collections",
     configResolved(config) {
       outDir = config.build.outDir;
+      building = config.command === "build";
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
@@ -74,13 +95,21 @@ export function collectionsPlugin(workspaceRoot: string): Plugin {
       };
     },
     async closeBundle() {
+      // 开发服务器关闭时也会走到这里，那时不要去写整站页面。
+      if (!building) return;
       const index = await buildIndex(collectionsRoot);
       const dataDir = join(outDir, "data");
       await mkdir(dataDir, { recursive: true });
       await writeFile(join(dataDir, "index.json"), JSON.stringify(index));
+      const origin = configuredSiteOrigin();
+      const entries: SitemapEntry[] = [{ path: "/" }];
+      const details: CollectionDetail[] = [];
       for (const item of index.collections) {
         const detail = await buildCollection(collectionsRoot, item.id);
         if (!detail) continue;
+        details.push(detail);
+        entries.push({ path: pagePath(detail.id) });
+        for (const piece of detail.pieces) entries.push({ path: pagePath(detail.id, piece.id) });
         await writeFile(join(dataDir, `${item.id}.json`), JSON.stringify(detail));
         try {
           await cp(join(collectionsRoot, item.id, "img"), join(outDir, "media", item.id), {
@@ -91,6 +120,59 @@ export function collectionsPlugin(workspaceRoot: string): Plugin {
         }
         console.log(`[collections] ${item.title} ${detail.pieces.length} 篇`);
       }
+      const templatePath = join(outDir, "index.html");
+      const template = await readFile(templatePath, "utf8");
+      await writeFile(
+        templatePath,
+        renderDocument(template, origin, {
+          title: SITE_NAME,
+          description: SITE_DESCRIPTION,
+          path: "/",
+          jsonLd: websiteJsonLd(origin, index.collections),
+          body: homeBody(index.collections),
+        }),
+      );
+      for (const detail of details) {
+        const description = collectionDescription(detail.title, detail.blurb, detail.pieces.length);
+        await mkdir(join(outDir, detail.id), { recursive: true });
+        await writeFile(
+          join(outDir, detail.id, "index.html"),
+          renderDocument(template, origin, {
+            title: `${detail.title} · ${SITE_NAME}`,
+            description,
+            path: pagePath(detail.id),
+            image: firstCover(detail),
+            jsonLd: collectionJsonLd(origin, detail),
+            body: collectionBody(detail),
+          }),
+        );
+        for (const piece of detail.pieces) {
+          if (!/^[A-Za-z0-9_-]+$/u.test(piece.id)) continue;
+          const dir = join(outDir, detail.id, piece.id);
+          await mkdir(dir, { recursive: true });
+          const image = piece.cover
+            ? `/media/${encodeURIComponent(detail.id)}/${encodeURIComponent(piece.cover)}`
+            : undefined;
+          await writeFile(
+            join(dir, "index.html"),
+            renderDocument(template, origin, {
+              title: `${piece.title} · ${detail.title}`,
+              description: pieceDescription(piece),
+              path: pagePath(detail.id, piece.id),
+              type: "article",
+              image,
+              jsonLd: pieceJsonLd(origin, detail, piece),
+              body: pieceBody(detail, piece),
+            }),
+          );
+        }
+      }
+      await writeFile(join(outDir, "sitemap.xml"), renderSitemap(origin, entries));
+      await writeFile(join(outDir, "robots.txt"), renderRobots(origin));
+      if (!origin) {
+        console.log("[seo] 构建时没有 SITE_URL，sitemap 使用站内路径。部署环境可设置 SITE_URL。");
+      }
+      console.log(`[seo] ${entries.length} 个地址`);
     },
   };
 }
@@ -105,6 +187,16 @@ async function serve(
   if (pathname === undefined) {
     res.statusCode = 400;
     res.end();
+    return true;
+  }
+  if (pathname === "/robots.txt") {
+    res.setHeader("content-type", "text/plain; charset=utf-8");
+    res.end(renderRobots(requestOrigin(req)));
+    return true;
+  }
+  if (pathname === "/sitemap.xml") {
+    res.setHeader("content-type", "application/xml; charset=utf-8");
+    res.end(renderSitemap(requestOrigin(req), await sitemapEntries(collectionsRoot)));
     return true;
   }
   if (pathname === "/data/index.json") {
@@ -131,6 +223,40 @@ async function serve(
     return true;
   }
   return false;
+}
+
+let sitemapTask: Promise<SitemapEntry[]> | undefined;
+
+function sitemapEntries(collectionsRoot: string): Promise<SitemapEntry[]> {
+  if (!sitemapTask) {
+    sitemapTask = collectSitemapEntries(collectionsRoot).catch((error: unknown) => {
+      sitemapTask = undefined;
+      throw error;
+    });
+  }
+  return sitemapTask;
+}
+
+async function collectSitemapEntries(collectionsRoot: string): Promise<SitemapEntry[]> {
+  const index = await buildIndex(collectionsRoot);
+  const entries: SitemapEntry[] = [{ path: "/" }];
+  for (const item of index.collections) {
+    const detail = await buildCollection(collectionsRoot, item.id);
+    if (!detail) continue;
+    entries.push({ path: pagePath(detail.id) });
+    for (const piece of detail.pieces) entries.push({ path: pagePath(detail.id, piece.id) });
+  }
+  return entries;
+}
+
+function requestOrigin(req: Connect.IncomingMessage): string {
+  const configured = configuredSiteOrigin();
+  if (configured) return configured;
+  const host = req.headers.host;
+  if (!host) return "";
+  const forwarded = req.headers["x-forwarded-proto"];
+  const proto = (typeof forwarded === "string" ? forwarded.split(",")[0] : "http")?.trim() || "http";
+  return `${proto}://${host}`;
 }
 
 function decodePath(url: string | undefined): string | undefined {

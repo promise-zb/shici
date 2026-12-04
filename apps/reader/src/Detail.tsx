@@ -2,19 +2,39 @@ import { Empty } from "antd";
 import { useEffect } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { dynastyOf } from "../catalog/parse.ts";
+import { SITE_DESCRIPTION, SITE_NAME, pagePath, pieceDescription, pieceJsonLd } from "../catalog/seo.ts";
 import type { Piece } from "../catalog/types.ts";
 import { useCollection } from "./api.ts";
 import { ArticleBody } from "./article.tsx";
 import { Cover, coverUrl } from "./Cover.tsx";
+import { useSeo } from "./seo.ts";
 import { LoadError, Loading } from "./status.tsx";
-import { useTitle } from "./title.ts";
 
 export function DetailPage() {
   const { collectionId = "", pieceId = "" } = useParams();
   const location = useLocation();
   const collection = useCollection(collectionId);
   const piece = collection.data?.pieces.find((item) => item.id === pieceId);
-  useTitle(piece && collection.data ? `${piece.title} · ${collection.data.title}` : "诗文集");
+  const ready = piece && collection.data ? { piece, detail: collection.data } : undefined;
+  useSeo(
+    ready
+      ? {
+          title: `${ready.piece.title} · ${ready.detail.title}`,
+          description: pieceDescription(ready.piece),
+          path: pagePath(ready.detail.id, ready.piece.id),
+          type: "article",
+          image: coverUrl(ready.detail.id, ready.piece.cover),
+          jsonLd: pieceJsonLd(window.location.origin, ready.detail, ready.piece),
+        }
+      : collection.loading
+        ? undefined
+        : {
+            title: SITE_NAME,
+            description: SITE_DESCRIPTION,
+            path: collectionId ? pagePath(collectionId) : "/",
+            robots: "noindex,follow",
+          },
+  );
   const pageKey = `${collectionId}/${pieceId}`;
 
   useEffect(() => {
@@ -43,7 +63,11 @@ export function DetailPage() {
       <Link className="back-link" to={back}>
         返回{collection.data.title}
       </Link>
-      <Cover className="detail-cover" src={coverUrl(collection.data.id, piece.cover)} alt="" />
+      <Cover
+        className="detail-cover"
+        src={coverUrl(collection.data.id, piece.cover)}
+        alt={piece.heading || piece.title}
+      />
       <h1 className="detail-title">{piece.heading}</h1>
       <p className="detail-meta">
         {collection.data.title}

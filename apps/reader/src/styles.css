@@ -66,10 +66,21 @@ input {
 .collection-tab {
   padding: 6px 12px;
   color: #5c5348;
+  font: inherit;
+  text-decoration: none;
   cursor: pointer;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
+}
+
+.collection-title {
+  margin: 18px 0 0;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
 }
 
 .collection-tab small {
@@ -137,6 +148,7 @@ input {
   overflow: hidden;
   color: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   background: #fffdf8;
   border: 1px solid #e4d7c4;
@@ -405,6 +417,18 @@ input {
   margin: 0 0 10px;
   font-size: 16px;
   letter-spacing: 0.08em;
+}
+
+.seo-snapshot {
+  box-sizing: border-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+  line-height: 1.85;
+}
+
+.seo-snapshot a {
+  color: #8f3d32;
 }
 
 @media (max-width: 720px) {

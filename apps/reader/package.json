@@ -7,7 +7,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test catalog/parse.test.ts"
+    "test": "tsx --test catalog/*.test.ts"
   },
   "dependencies": {
     "@ant-design/icons": "^6.1.0",

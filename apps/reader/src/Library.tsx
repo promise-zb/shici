@@ -1,24 +1,53 @@
 import { SearchOutlined } from "@ant-design/icons";
 import { Empty, Input, Pagination, Tooltip } from "antd";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  collectionDescription,
+  collectionJsonLd,
+  firstCover,
+  pagePath,
+} from "../catalog/seo.ts";
 import type { CollectionDetail, Piece } from "../catalog/types.ts";
 import { useCollection, useIndex } from "./api.ts";
 import { Cover, coverUrl } from "./Cover.tsx";
 import { PreviewDialog } from "./Preview.tsx";
+import { useSeo } from "./seo.ts";
 import { LoadError, Loading } from "./status.tsx";
-import { useTitle } from "./title.ts";
 
 const PAGE_SIZE = 12;
 
 export function LibraryPage() {
   const { collectionId = "" } = useParams();
-  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const index = useIndex();
   const collection = useCollection(collectionId);
   const [preview, setPreview] = useState<{ collectionId: string; piece: Piece }>();
   const current = index.data?.collections.find((item) => item.id === collectionId);
-  useTitle(current ? `${current.title} · 诗文集` : "诗文集");
+  const filtering = Boolean(searchParams.get("q")?.trim()) || Number(searchParams.get("page")) > 1;
+  useSeo(
+    current
+      ? {
+          title: `${current.title} · ${SITE_NAME}`,
+          description: collectionDescription(current.title, current.blurb, current.count),
+          path: pagePath(current.id),
+          image: collection.data ? firstCover(collection.data) : undefined,
+          robots: filtering ? "noindex,follow" : "index,follow",
+          jsonLd: collection.data
+            ? collectionJsonLd(window.location.origin, collection.data)
+            : undefined,
+        }
+      : index.loading
+        ? undefined
+        : {
+            title: SITE_NAME,
+            description: SITE_DESCRIPTION,
+            path: "/",
+            robots: "noindex,follow",
+          },
+  );
   const activePreview = preview?.collectionId === collectionId ? preview.piece : undefined;
 
   if (index.loading) return <Loading label="正在读取文集" />;
@@ -30,20 +59,20 @@ export function LibraryPage() {
     <div className="library-page">
       <div className="collection-tabs" role="tablist" aria-label="诗集">
         {summaries.map((item) => (
-          <button
+          <Link
             key={item.id}
-            type="button"
             role="tab"
             aria-selected={item.id === collectionId}
             className={item.id === collectionId ? "collection-tab is-active" : "collection-tab"}
-            onClick={() => navigate(`/${item.id}`)}
+            to={pagePath(item.id)}
           >
             {item.title}
             <small>{item.count}</small>
-          </button>
+          </Link>
         ))}
       </div>
       {known ? null : <LoadError message="没有这套诗集" />}
+      {current ? <h1 className="collection-title">{current.title}</h1> : null}
       {current?.blurb ? <p className="collection-blurb">{current.blurb}</p> : null}
       {known && collection.loading ? <Loading label="正在读取篇目" /> : null}
       {known && !collection.loading && (collection.error || !collection.data) ? (
@@ -130,8 +159,16 @@ function LibraryList({
         <ul className="piece-grid">
           {visible.map((piece) => (
             <li key={piece.id}>
-              <button type="button" className="piece-card" onClick={() => onPreview(piece)}>
-                <Cover className="piece-cover" src={coverUrl(collection.id, piece.cover)} alt="" />
+              <a
+                className="piece-card"
+                href={pagePath(collection.id, piece.id)}
+                onClick={(event) => openPreview(event, piece, onPreview)}
+              >
+                <Cover
+                  className="piece-cover"
+                  src={coverUrl(collection.id, piece.cover)}
+                  alt={piece.title}
+                />
                 <span className="piece-body">
                   <span className="piece-meta">
                     {piece.index > 0 ? String(piece.index).padStart(3, "0") : "篇外"}
@@ -140,7 +177,7 @@ function LibraryList({
                   <PieceTitle title={piece.title} />
                   {piece.intro ? <span className="piece-intro">{piece.intro}</span> : null}
                 </span>
-              </button>
+              </a>
             </li>
           ))}
         </ul>
@@ -163,6 +200,16 @@ function LibraryList({
       ) : null}
     </div>
   );
+}
+
+function openPreview(
+  event: MouseEvent<HTMLAnchorElement>,
+  piece: Piece,
+  onPreview: (piece: Piece) => void,
+) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  onPreview(piece);
 }
 
 function PieceTitle({ title }: { title: string }) {
