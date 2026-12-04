@@ -103,7 +103,7 @@ function fitTitle(heading: string, override: string | undefined, notes: string[]
   const full = heading.trim();
   if (charLength(full) <= TITLE_MAX) return full;
   throw new ArticleFormatError(
-    `标题有 ${charLength(full)} 个字，公众号上限是 ${TITLE_MAX} 个字。请缩短冒号后面的副题，保留前面的「宋词三百首鉴赏｜」「宋诗三百首鉴赏｜」「元诗一百首鉴赏｜」「元词一百首鉴赏｜」或「元曲三百首鉴赏｜」。`,
+    `标题有 ${charLength(full)} 个字，公众号上限是 ${TITLE_MAX} 个字。请缩短冒号后面的副题，保留前面的「宋词三百首鉴赏｜」「宋诗三百首鉴赏｜」「元诗一百首鉴赏｜」「元词一百首鉴赏｜」「元曲三百首鉴赏｜」「明诗一百首鉴赏｜」或「明词五十首鉴赏｜」。`,
   );
 }
 
@@ -122,7 +122,11 @@ function fitDigest(intro: string, override: string | undefined, notes: string[])
 }
 
 function isShiHeading(heading: string): boolean {
-  return heading.startsWith("宋诗三百首鉴赏") || heading.startsWith("元诗一百首鉴赏");
+  return (
+    heading.startsWith("宋诗三百首鉴赏") ||
+    heading.startsWith("元诗一百首鉴赏") ||
+    heading.startsWith("明诗一百首鉴赏")
+  );
 }
 
 function paragraphs(lines: string[]): string[][] {
