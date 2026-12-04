@@ -1,0 +1,440 @@
+html,
+body,
+#root,
+#root > .ant-app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: #1c1915;
+  background: #f3efe6;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+::selection {
+  background: #efd3c6;
+}
+
+.shell {
+  min-height: 100vh;
+}
+
+.site-header,
+.library-page {
+  box-sizing: border-box;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-right: 24px;
+  padding-left: 24px;
+}
+
+.site-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 22px;
+  padding-bottom: 8px;
+}
+
+.site-name {
+  color: #1c1915;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: 28px;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+}
+
+.site-note {
+  margin: 0;
+  color: #8a7b68;
+  font-size: 13px;
+}
+
+.collection-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.collection-tab {
+  padding: 6px 12px;
+  color: #5c5348;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+
+.collection-tab small {
+  margin-left: 6px;
+  color: #8a7b68;
+  font-size: 12px;
+}
+
+.collection-tab.is-active {
+  color: #8f3d32;
+  background: #fffdf8;
+  border-color: #e4d7c4;
+}
+
+.collection-tab.is-active small {
+  color: #8f3d32;
+}
+
+.collection-tab:focus-visible {
+  outline: 2px solid #8f3d32;
+  outline-offset: 2px;
+}
+
+.collection-blurb {
+  margin: 4px 0 0;
+  color: #6d6256;
+  line-height: 1.7;
+}
+
+.library-list {
+  scroll-margin-top: 12px;
+}
+
+.library-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 12px 0 18px;
+}
+
+.result-count {
+  margin: 0;
+  color: #6d6256;
+}
+
+.library-search {
+  width: min(100%, 360px);
+}
+
+.piece-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.piece-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: #fffdf8;
+  border: 1px solid #e4d7c4;
+  border-radius: 14px;
+}
+
+.piece-card:hover {
+  border-color: #8f3d32;
+}
+
+.piece-card:focus-visible {
+  outline: 2px solid #8f3d32;
+  outline-offset: 2px;
+}
+
+.piece-cover,
+.cover-fallback {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #efe4d4;
+}
+
+.piece-card .piece-cover {
+  transition: transform 0.35s ease;
+}
+
+.piece-card:hover .piece-cover {
+  transform: scale(1.03);
+}
+
+.piece-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 14px 14px;
+}
+
+.piece-meta {
+  color: #8a7b68;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.piece-title {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: 18px;
+  line-height: 1.45;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.piece-intro {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #5c5348;
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.library-pager {
+  display: flex;
+  justify-content: center;
+  margin: 28px 0 8px;
+}
+
+.centered {
+  display: flex;
+  justify-content: center;
+  padding: 72px 16px;
+}
+
+.loading-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #8f3d32;
+}
+
+.detail {
+  box-sizing: border-box;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 8px 24px 72px;
+}
+
+.back-link {
+  display: inline-flex;
+  margin-bottom: 16px;
+  color: #8f3d32;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.detail-cover,
+.preview-cover {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.detail-cover {
+  border-radius: 16px;
+}
+
+.detail-title {
+  margin: 18px 0 8px;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 600;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.detail-meta {
+  margin: 0;
+  color: #8a7b68;
+  letter-spacing: 0.06em;
+}
+
+.author-card {
+  margin: 22px 0 8px;
+  padding: 18px 20px;
+  background: #f7f1e6;
+  border-left: 3px solid #8f3d32;
+  border-radius: 0 12px 12px 0;
+}
+
+.author-kicker {
+  margin: 0 0 6px;
+  color: #8f3d32;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+
+.author-name {
+  margin: 0 0 8px;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.dynasty {
+  margin-left: 8px;
+  color: #8a7b68;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
+
+.author-desc {
+  margin: 0;
+  color: #3f382f;
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+.sheet {
+  margin-top: 22px;
+  padding: 8px 8px 12px;
+}
+
+.preview-meta {
+  margin: 0 0 12px;
+  color: #8a7b68;
+}
+
+.preview-cover {
+  margin-bottom: 16px;
+  border-radius: 12px;
+}
+
+.preview-article {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.preview-heading {
+  margin: 0 0 16px;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.article-body {
+  overflow-wrap: break-word;
+}
+
+.prose,
+.section p {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.poem {
+  margin: 28px 0;
+}
+
+.poem h2,
+.poem-author,
+.poem-preface {
+  text-align: center;
+}
+
+.poem h2 {
+  margin: 0 0 4px;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.poem-author {
+  margin: 0 0 16px;
+  color: #6d6256;
+}
+
+.poem-preface {
+  margin: 0 0 12px;
+  color: #6d6256;
+  font-size: 14px;
+}
+
+.poem-shi .verse {
+  margin: 0;
+  font-size: 17px;
+  line-height: 2;
+  text-align: center;
+}
+
+.poem-ci .verse,
+.poem-qu .verse {
+  margin: 0 0 10px;
+  font-size: 17px;
+  line-height: 2;
+  text-align: left;
+}
+
+.poem-ci .verse span,
+.poem-qu .verse span {
+  display: block;
+}
+
+.section {
+  margin-top: 28px;
+}
+
+.section h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 720px) {
+  .site-header,
+  .library-page,
+  .detail {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .site-note {
+    display: none;
+  }
+
+  .library-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .library-search {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece-card .piece-cover {
+    transition: none;
+  }
+
+  .piece-card:hover .piece-cover {
+    transform: none;
+  }
+}
