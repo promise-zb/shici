@@ -55,5 +55,7 @@ describe("文集解析", () => {
     assert.equal(kindOf("宋诗三百首", "songsi300"), "shi");
     assert.equal(kindOf("宋词三百首", "songci300"), "ci");
     assert.equal(kindOf("元曲三百首", "yuanqu300"), "qu");
+    assert.equal(kindOf("诗经", "shijing"), "shi");
+    assert.equal(kindOf("楚辞", "chuci"), "shi");
   });
 });

@@ -4,7 +4,7 @@ const SECTION = /^【[^】]+】$/u;
 
 export function kindOf(title: string, id: string): PieceKind {
   if (title.includes("曲") || id.includes("qu")) return "qu";
-  if (title.includes("诗") || id.includes("shi")) return "shi";
+  if (title.includes("诗") || title.includes("辞") || id.includes("shi") || id === "chuci") return "shi";
   return "ci";
 }
 

@@ -4,6 +4,11 @@ import { kindOf, parseArticle, parseTableHeader } from "./parse.ts";
 import type { CollectionDetail, CollectionIndex, CollectionSummary, Piece } from "./types.ts";
 
 const PREFERRED = [
+  "shijing",
+  "chuci",
+  "hanshi",
+  "weijinshi",
+  "nanbeishi",
   "songci300",
   "songsi300",
   "yuanci100",

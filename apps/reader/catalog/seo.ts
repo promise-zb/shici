@@ -3,9 +3,9 @@ import type { CollectionDetail, CollectionSummary, Piece } from "./types.ts";
 export const SITE_NAME = "诗文集";
 
 export const SITE_DESCRIPTION =
-  "宋词三百首、宋诗三百首、元词、元诗、元曲与明清诗词的鉴赏阅读，含原文、注释、译文与赏析。";
+  "诗经、楚辞、汉魏六朝诗，以及宋词、宋诗、元词、元诗、元曲与明清诗词的鉴赏阅读，含原文、注释、译文与赏析。";
 
-export const SITE_KEYWORDS = "宋词,宋诗,元词,元诗,元曲,明诗,明词,诗词鉴赏";
+export const SITE_KEYWORDS = "诗经,楚辞,汉诗,魏晋诗,南北朝诗,宋词,宋诗,元词,元诗,元曲,明诗,明词,诗词鉴赏";
 
 export interface PageMeta {
   title: string;
