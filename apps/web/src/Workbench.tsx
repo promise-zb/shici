@@ -52,7 +52,7 @@ export function Workbench() {
   const [refreshing, setRefreshing] = useState(false);
   const [jobs, setJobs] = useState<Record<string, PublishJob>>({});
   const [clearing, setClearing] = useState<PublishJob | null>(null);
-  const [quotaOpen, setQuotaOpen] = useState(false);
+  const [panel, setPanel] = useState<"library" | "quotas" | "brush">("library");
   const stopFlags = useRef<Record<string, boolean>>({});
   const stopClear = useRef(false);
   const freshDraftAt = useRef(new Map<string, number>());
@@ -151,7 +151,7 @@ export function Workbench() {
   }, [collection]);
 
   function openCollection(id: string) {
-    setQuotaOpen(false);
+    setPanel("library");
     const next = `/${id}`;
     if (location.pathname !== next) history.pushState(null, "", next);
     setPathCollection(id);
@@ -486,8 +486,8 @@ export function Workbench() {
         onStopPublish={() => {
           stopFlags.current[collection] = true;
         }}
-        quotaOpen={quotaOpen}
-        onShowQuotas={() => setQuotaOpen(true)}
+        panel={panel}
+        onPanel={setPanel}
       />
       <PreviewDialog
         open={previewOpen}

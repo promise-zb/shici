@@ -1,5 +1,11 @@
+import {
+  applyDraftPatch,
+  readDraftPatch,
+  type DraftPatch,
+  type RemoteNewsItem,
+} from "./article/draft-patch.js";
 import type { WechatRequest } from "./client.js";
-import { ArticleFormatError } from "./errors.js";
+import { ArticleFormatError, WechatApiError } from "./errors.js";
 import {
   AUTHOR_MAX,
   CONTENT_MAX,
@@ -46,6 +52,13 @@ export interface DraftList {
   item?: DraftListItem[];
 }
 
+export interface DraftPatchOutcome {
+  ok: boolean;
+  title: string;
+  errcode?: number;
+  error?: string;
+}
+
 export function createDraft(request: WechatRequest) {
   return {
     add(articles: DraftArticleInput[]) {
@@ -77,6 +90,29 @@ export function createDraft(request: WechatRequest) {
     },
     count() {
       return request<{ total_count: number }>("/cgi-bin/draft/count", { method: "GET" });
+    },
+    async patch(mediaId: string, patch: DraftPatch, index = 0): Promise<DraftPatchOutcome> {
+      readDraftPatch({ ...patch });
+      let title = "";
+      try {
+        const detail = await request<{ news_item?: RemoteNewsItem[] }>("/cgi-bin/draft/get", {
+          json: { media_id: mediaId },
+        });
+        const item = detail.news_item?.[index];
+        if (!item) throw new ArticleFormatError("这篇草稿里没有这一条图文。");
+        title = item.title?.trim() ?? "";
+        const articles = applyDraftPatch(item, patch);
+        await request("/cgi-bin/draft/update", {
+          json: { media_id: mediaId, index, articles },
+        });
+        return { ok: true, title };
+      } catch (error) {
+        if (error instanceof ArticleFormatError) throw error;
+        if (error instanceof WechatApiError) {
+          return { ok: false, title, errcode: error.errcode, error: error.message };
+        }
+        throw error;
+      }
     },
   };
 }

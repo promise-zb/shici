@@ -15,6 +15,7 @@ import {
 import { ReloadOutlined } from "@ant-design/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { articleStatus, matchingDraft, statusMark, type DraftCopy } from "./drafts";
+import { BrushBoard } from "./Brush";
 import { QuotaBoard } from "./Quotas";
 import type { CatalogFilter, LibraryItem, PreviewState } from "./types";
 
@@ -106,8 +107,8 @@ export function ArticleBoard({
   onPublishDrafted,
   onRefresh,
   onStopPublish,
-  quotaOpen,
-  onShowQuotas,
+  panel,
+  onPanel,
 }: {
   booting: boolean;
   items: LibraryItem[];
@@ -132,15 +133,15 @@ export function ArticleBoard({
   onPublishDrafted: () => void;
   onRefresh: () => void;
   onStopPublish: () => void;
-  quotaOpen: boolean;
-  onShowQuotas: () => void;
+  panel: "library" | "quotas" | "brush";
+  onPanel: (panel: "library" | "quotas" | "brush") => void;
 }) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const hostRef = useRef<HTMLDivElement>(null);
   const [hostWidth, setHostWidth] = useState(0);
   useEffect(() => {
-    if (quotaOpen) return;
+    if (panel !== "library") return;
     const node = hostRef.current;
     if (!node) return;
     const apply = () => setHostWidth(node.clientWidth);
@@ -148,7 +149,7 @@ export function ArticleBoard({
     const observer = new ResizeObserver(apply);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [quotaOpen]);
+  }, [panel]);
   const [authorWidth, dynastyWidth, createdWidth, writtenWidth, updatedWidth, statusWidth] = useMemo(
     () => middleWidths(hostWidth),
     [hostWidth],
@@ -186,24 +187,27 @@ export function ArticleBoard({
         <Menu
           className="collection-menu"
           mode="inline"
-          selectedKeys={quotaOpen ? ["quotas"] : collection ? [collection] : []}
+          selectedKeys={panel === "library" ? (collection ? [collection] : []) : [panel]}
           items={[
             ...collectionIds.map((id) => ({
               key: id,
               label: collectionLabel(id),
             })),
             { type: "divider" as const },
+            { key: "brush", label: "刷草稿" },
             { key: "quotas", label: "调用接口展示" },
           ]}
           onClick={({ key }) => {
-            if (key === "quotas") onShowQuotas();
+            if (key === "quotas" || key === "brush") onPanel(key);
             else onCollection(key);
           }}
         />
       </aside>
       <section className="board-main">
-        {quotaOpen ? (
+        {panel === "quotas" ? (
           <QuotaBoard />
+        ) : panel === "brush" ? (
+          <BrushBoard />
         ) : (
         <>
         <div className="board-toolbar">

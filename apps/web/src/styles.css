@@ -52,13 +52,42 @@ body {
   margin-left: auto;
 }
 
-.quota-board {
+.quota-board,
+.brush-board {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+}
+
+.brush-board {
+  gap: 12px;
+  overflow: auto;
+}
+
+.brush-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.1fr) minmax(280px, 0.9fr);
+  gap: 24px;
+}
+
+.brush-field {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.brush-scheduled {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.brush-failures {
+  flex: none;
 }
 
 .quota-toolbar {

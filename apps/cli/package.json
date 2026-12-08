@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx src/cli.ts serve",
     "wechat": "tsx src/cli.ts",
-    "test": "tsx --test src/article/songci.test.ts src/article/draft-mark.test.ts src/article/draft-links.test.ts src/article/draft-box.test.ts src/quota.test.ts src/client.test.ts src/http.test.ts",
+    "test": "tsx --test src/article/songci.test.ts src/article/draft-mark.test.ts src/article/draft-links.test.ts src/article/draft-box.test.ts src/article/draft-patch.test.ts src/quota.test.ts src/client.test.ts src/http.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

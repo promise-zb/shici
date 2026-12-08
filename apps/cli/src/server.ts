@@ -13,6 +13,13 @@ import { annotateDraftItems, forgetDraftLink, storedDraftLinks } from "./article
 import { clearDraftMediaIdInArticles, writeDraftMediaId } from "./article/draft-mark.js";
 import { listSongciLibrary, previewSongciArticle } from "./article/library.js";
 import { findPairedCover, resolveCoverFile, toWorkspacePath } from "./article/names.js";
+import { brushFields, brushScopes, readDraftPatch } from "./article/draft-patch.js";
+import {
+  forgetScheduledDraft,
+  rememberScheduledDraft,
+  readScheduledDrafts,
+  scheduledDraftsPath,
+} from "./article/scheduled-drafts.js";
 import { articleFromSongciMarkdown } from "./article/songci.js";
 import { createWechatAccount, type WechatAccount } from "./account.js";
 import { loadConfig, publicStatus, type WechatConfig } from "./config.js";
@@ -147,6 +154,13 @@ async function dispatch(
       ...(preview.coverPath ? { coverPath: preview.coverPath } : {}),
     };
   }
+  if (id === "draft.brush") {
+    return {
+      fields: brushFields,
+      scopes: brushScopes,
+      scheduled: await readScheduledDrafts(scheduledDraftsPath(env)),
+    };
+  }
   const { account, config } = await app();
 
   if (id === "quota.list") return { items: await account.quotas() };
@@ -170,6 +184,25 @@ async function dispatch(
       })),
     });
     return { ...list, item };
+  }
+  if (id === "draft.patch") {
+    const mediaId = requiredParam(params, "mediaId");
+    const outcome = await account.draft.patch(mediaId, readDraftPatch(body), optionalNumber(body, "index") ?? 0);
+    const file = scheduledDraftsPath(env);
+    if (outcome.ok) await forgetScheduledDraft(file, mediaId);
+    else if (outcome.errcode === 53407) {
+      await rememberScheduledDraft(file, {
+        media_id: mediaId,
+        title: outcome.title,
+        seen_at: unixNow(),
+      });
+    }
+    return {
+      result: outcome.ok ? "updated" : "failed",
+      media_id: mediaId,
+      title: outcome.title,
+      ...(outcome.errcode !== undefined ? { errcode: outcome.errcode, error: outcome.error ?? "" } : {}),
+    };
   }
   if (id === "draft.get") return { ...(await account.draft.get(requiredParam(params, "mediaId"))) };
   if (id === "draft.delete") {
