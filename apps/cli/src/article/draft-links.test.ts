@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { assignDraftLinks } from "./draft-links.js";
 
 const article = {
-  path: "collections/songci300/article/003-苏幕遮·碧云天，黄叶地-范仲淹.md",
+  path: "collections/checked/songci300/article/003-苏幕遮·碧云天，黄叶地-范仲淹.md",
   publishTitle: "宋词三百首鉴赏｜《苏幕遮·碧云天，黄叶地》",
 };
 
@@ -42,7 +42,7 @@ describe("草稿按文件名对应", () => {
 
   it("两篇标题相同就不自动对上", () => {
     const other = {
-      path: "collections/songci300/article/004-另一篇.md",
+      path: "collections/checked/songci300/article/004-另一篇.md",
       publishTitle: article.publishTitle,
     };
     const assigned = assignDraftLinks([], [{ mediaId: "draft-1", title: article.publishTitle }], [

@@ -156,19 +156,19 @@ describe("本机接口", () => {
       assert.equal(poem?.title, "感流亡·谪居岁云暮");
       assert.equal(poem?.author, "王禹偁");
       assert.equal(poem?.written, true);
-      assert.equal(poem?.path, "collections/songsi300/article/001-感流亡·谪居岁云暮-王禹偁.md");
+      assert.equal(poem?.path, "collections/checked/songsi300/article/001-感流亡·谪居岁云暮-王禹偁.md");
       assert.equal(
         poem?.coverPath,
-        "collections/songsi300/img/001-感流亡·谪居岁云暮-王禹偁.jpg",
+        "collections/checked/songsi300/img/001-感流亡·谪居岁云暮-王禹偁.jpg",
       );
       assert.equal(first?.title, "宴山亭·裁剪冰绡");
       assert.equal(first?.author, "赵佶");
       assert.equal(first?.written, true);
-      assert.equal(first?.path, "collections/songci300/article/001-宴山亭·裁剪冰绡-赵佶.md");
-      assert.equal(first?.coverPath, "collections/songci300/img/001-宴山亭·裁剪冰绡-赵佶.jpg");
+      assert.equal(first?.path, "collections/checked/songci300/article/001-宴山亭·裁剪冰绡-赵佶.md");
+      assert.equal(first?.coverPath, "collections/checked/songci300/img/001-宴山亭·裁剪冰绡-赵佶.jpg");
 
       const preview = await fetch(
-        `${server.url}/api/local/preview?path=${encodeURIComponent("collections/songci300/article/001-宴山亭·裁剪冰绡-赵佶.md")}`,
+        `${server.url}/api/local/preview?path=${encodeURIComponent("collections/checked/songci300/article/001-宴山亭·裁剪冰绡-赵佶.md")}`,
       );
       const previewBody = (await preview.json()) as {
         ok?: boolean;
@@ -183,21 +183,21 @@ describe("本机接口", () => {
       assert.equal(typeof first?.createdAt, "number");
       assert.equal(typeof first?.writtenAt, "number");
       assert.match(previewBody.html ?? "", /裁剪冰绡/);
-      assert.equal(previewBody.coverPath, "collections/songci300/img/001-宴山亭·裁剪冰绡-赵佶.jpg");
+      assert.equal(previewBody.coverPath, "collections/checked/songci300/img/001-宴山亭·裁剪冰绡-赵佶.jpg");
       assert.equal((previewBody.html ?? "").includes("preview"), false);
 
       const cover = await fetch(
-        `${server.url}/api/local/cover?path=${encodeURIComponent("collections/songci300/img/001-宴山亭·裁剪冰绡-赵佶.jpg")}`,
+        `${server.url}/api/local/cover?path=${encodeURIComponent("collections/checked/songci300/img/001-宴山亭·裁剪冰绡-赵佶.jpg")}`,
       );
       assert.equal(cover.status, 200);
       assert.match(cover.headers.get("content-type") ?? "", /image\/jpeg/);
       const blockedCover = await fetch(
-        `${server.url}/api/local/cover?path=${encodeURIComponent("collections/songci300/article/001-宴山亭·裁剪冰绡-赵佶.md")}`,
+        `${server.url}/api/local/cover?path=${encodeURIComponent("collections/checked/songci300/article/001-宴山亭·裁剪冰绡-赵佶.md")}`,
       );
       assert.equal(blockedCover.status, 400);
 
       const outside = await fetch(
-        `${server.url}/api/local/preview?path=${encodeURIComponent("collections/songci300/reference.md")}`,
+        `${server.url}/api/local/preview?path=${encodeURIComponent("collections/checked/songci300/reference.md")}`,
       );
       assert.equal(outside.status, 400);
       const missing = await fetch(`${server.url}/api/local/preview`);

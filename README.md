@@ -17,7 +17,7 @@ pnpm install
 
 填写 `apps/cli/.env` 里的 `WECHAT_APP_ID` 和 `WECHAT_APP_SECRET`。
 
-每篇图文的封面都不一样，不设统一封面。把这一篇的图片放在同套文稿的 `img/` 里，文件名与成稿相同，例如 `collections/songci300/img/001-宴山亭·裁剪冰绡-赵佶.jpg`。写入草稿时会上传这张图。
+每篇图文的封面都不一样，不设统一封面。把这一篇的图片放在同套文稿的 `img/` 里，文件名与成稿相同，例如 `collections/checked/songci300/img/001-宴山亭·裁剪冰绡-赵佶.jpg`。写入草稿时会上传这张图。
 
 ## 命令
 
@@ -30,7 +30,7 @@ pnpm web          # 只启动页面，http://127.0.0.1:5173
 pnpm wechat -- tools
 pnpm wechat -- draft count
 pnpm wechat -- draft list
-pnpm wechat -- draft add collections/songci300/article/001-宴山亭·裁剪冰绡-赵佶.md
+pnpm wechat -- draft add collections/checked/songci300/article/001-宴山亭·裁剪冰绡-赵佶.md
 pnpm wechat -- draft get <media_id>
 pnpm wechat -- draft delete <media_id>
 ```
@@ -57,7 +57,7 @@ pnpm dev
 ```bash
 curl -X POST http://127.0.0.1:8787/api/drafts \
   -H 'content-type: application/json' \
-  -d '{"markdownPath":"collections/songci300/article/001-宴山亭·裁剪冰绡-赵佶.md"}'
+  -d '{"markdownPath":"collections/checked/songci300/article/001-宴山亭·裁剪冰绡-赵佶.md"}'
 ```
 
 网页接口只能读这个目录里的文件。没有的路径返回 HTTP 404。
@@ -74,4 +74,4 @@ pnpm format:check
 
 ## 文稿
 
-每一套文稿是 `collections` 下的一个目录，目录里放 `article-table.md`、`article/` 和 `img/`。成稿和封面都带三位编号，编号与篇目表一致，例如 `001-宴山亭·裁剪冰绡-赵佶.md` 和 `001-宴山亭·裁剪冰绡-赵佶.jpg`。现在是 `collections/songci300`。以后再加一套，例如宋诗，新建 `collections/songshi300`，同样放篇目表和成稿即可，页面会一起列出来。
+文稿按检查状态分开放。已经检查完毕的在 `collections/checked/`，目前是宋词三百首和宋诗三百首。还没检查完的在 `collections/unchecked/`。每一套仍是一个目录，里面放 `article-table.md`、`article/` 和 `img/`。成稿和封面都带三位编号，编号与篇目表一致，例如 `001-宴山亭·裁剪冰绡-赵佶.md` 和 `001-宴山亭·裁剪冰绡-赵佶.jpg`。阅读站和工作台都会按「已检查」「未检查」两组列出来。

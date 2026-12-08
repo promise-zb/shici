@@ -10,7 +10,7 @@ import {
   firstCover,
   pagePath,
 } from "../catalog/seo.ts";
-import type { CollectionDetail, Piece } from "../catalog/types.ts";
+import type { CollectionDetail, CollectionSummary, Piece } from "../catalog/types.ts";
 import { useCollection, useIndex } from "./api.ts";
 import { Cover, coverUrl } from "./Cover.tsx";
 import { PreviewDialog } from "./Preview.tsx";
@@ -57,22 +57,16 @@ export function LibraryPage() {
   const known = summaries.some((item) => item.id === collectionId);
   return (
     <div className="library-page">
-      <div className="collection-tabs" role="tablist" aria-label="诗集">
-        {summaries.map((item) => (
-          <Link
-            key={item.id}
-            role="tab"
-            aria-selected={item.id === collectionId}
-            className={item.id === collectionId ? "collection-tab is-active" : "collection-tab"}
-            to={pagePath(item.id)}
-          >
-            {item.title}
-            <small>{item.count}</small>
-          </Link>
-        ))}
-      </div>
+      <CollectionTabs summaries={summaries} collectionId={collectionId} />
       {known ? null : <LoadError message="没有这套诗集" />}
-      {current ? <h1 className="collection-title">{current.title}</h1> : null}
+      {current ? (
+        <h1 className="collection-title">
+          {current.title}
+          <span className={current.review === "checked" ? "review-mark is-checked" : "review-mark"}>
+            {current.review === "checked" ? "已检查" : "未检查"}
+          </span>
+        </h1>
+      ) : null}
       {current?.blurb ? <p className="collection-blurb">{current.blurb}</p> : null}
       {known && collection.loading ? <Loading label="正在读取篇目" /> : null}
       {known && !collection.loading && (collection.error || !collection.data) ? (
@@ -92,6 +86,46 @@ export function LibraryPage() {
           onClose={() => setPreview(undefined)}
         />
       ) : null}
+    </div>
+  );
+}
+
+function CollectionTabs({
+  summaries,
+  collectionId,
+}: {
+  summaries: CollectionSummary[];
+  collectionId: string;
+}) {
+  const groups = [
+    ["checked", "已检查"],
+    ["unchecked", "未检查"],
+  ] as const;
+  return (
+    <div className="collection-groups">
+      {groups.map(([review, label]) => {
+        const items = summaries.filter((item) => item.review === review);
+        if (items.length === 0) return null;
+        return (
+          <div key={review} className="collection-group">
+            <p className="collection-group-label">{label}</p>
+            <div className="collection-tabs" role="tablist" aria-label={label}>
+              {items.map((item) => (
+                <Link
+                  key={item.id}
+                  role="tab"
+                  aria-selected={item.id === collectionId}
+                  className={item.id === collectionId ? "collection-tab is-active" : "collection-tab"}
+                  to={pagePath(item.id)}
+                >
+                  {item.title}
+                  <small>{item.count}</small>
+                </Link>
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

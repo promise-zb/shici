@@ -135,8 +135,21 @@ export function Workbench() {
     }
   }
 
-  const collectionIds = useMemo(() => [...new Set(items.map((item) => item.collection))], [items]);
-  const collection = collectionIds.includes(pathCollection) ? pathCollection : (collectionIds[0] ?? "");
+  const { checkedIds, uncheckedIds } = useMemo(() => {
+    const checked: string[] = [];
+    const unchecked: string[] = [];
+    const seen = new Set<string>();
+    for (const item of items) {
+      if (seen.has(item.collection)) continue;
+      seen.add(item.collection);
+      (item.review === "checked" ? checked : unchecked).push(item.collection);
+    }
+    return { checkedIds: checked, uncheckedIds: unchecked };
+  }, [items]);
+  const collectionIds = [...checkedIds, ...uncheckedIds];
+  const collection = collectionIds.includes(pathCollection)
+    ? pathCollection
+    : (checkedIds[0] ?? uncheckedIds[0] ?? "");
 
   useEffect(() => {
     const sync = () => setPathCollection(readCollection());
@@ -462,7 +475,8 @@ export function Workbench() {
         query={query}
         filter={filter}
         collection={collection}
-        collectionIds={collectionIds}
+        checkedIds={checkedIds}
+        uncheckedIds={uncheckedIds}
         drafts={drafts}
         publishing={jobs[collection]?.running ?? false}
         publishProgress={

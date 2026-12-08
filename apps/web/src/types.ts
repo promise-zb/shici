@@ -1,5 +1,8 @@
+export type ReviewState = "checked" | "unchecked";
+
 export interface LibraryItem {
   collection: string;
+  review: ReviewState;
   index: number;
   author: string;
   title: string;

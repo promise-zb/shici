@@ -42,20 +42,45 @@ function middleWidths(hostWidth: number): number[] {
 }
 
 const COLLECTION_TITLE: Record<string, string> = {
+  shijing: "诗经",
+  chuci: "楚辞",
+  hanshi: "两汉诗",
+  weijinshi: "魏晋诗",
+  nanbeishi: "南北朝诗",
   songci300: "宋词三百首",
   songsi300: "宋诗三百首",
   yuanshi100: "元诗一百首",
   yuanci100: "元词一百首",
   yuanqu300: "元曲三百首",
+  mingshi100: "明诗一百首",
+  mingci50: "明词五十首",
 };
 
 const DYNASTY: Record<string, string> = {
+  shijing: "先秦",
+  chuci: "先秦",
+  hanshi: "汉",
+  weijinshi: "魏晋",
+  nanbeishi: "南北朝",
   songci300: "宋",
   songsi300: "宋",
   yuanshi100: "元",
   yuanci100: "元",
   yuanqu300: "元",
+  mingshi100: "明",
+  mingci50: "明",
 };
+
+function menuGroup(label: string, ids: string[]) {
+  return {
+    type: "group" as const,
+    label,
+    children: ids.map((id) => ({
+      key: id,
+      label: collectionLabel(id),
+    })),
+  };
+}
 
 export function collectionTitle(id: string): string {
   return COLLECTION_TITLE[id] ?? id;
@@ -89,7 +114,8 @@ export function ArticleBoard({
   query,
   filter,
   collection,
-  collectionIds,
+  checkedIds,
+  uncheckedIds,
   drafts,
   publishing,
   publishProgress,
@@ -115,7 +141,8 @@ export function ArticleBoard({
   query: string;
   filter: CatalogFilter;
   collection: string;
-  collectionIds: string[];
+  checkedIds: string[];
+  uncheckedIds: string[];
   drafts: ReadonlyMap<string, DraftCopy>;
   publishing: boolean;
   publishProgress: { done: number; total: number } | null;
@@ -189,10 +216,8 @@ export function ArticleBoard({
           mode="inline"
           selectedKeys={panel === "library" ? (collection ? [collection] : []) : [panel]}
           items={[
-            ...collectionIds.map((id) => ({
-              key: id,
-              label: collectionLabel(id),
-            })),
+            ...(checkedIds.length > 0 ? [menuGroup("已检查", checkedIds)] : []),
+            ...(uncheckedIds.length > 0 ? [menuGroup("未检查", uncheckedIds)] : []),
             { type: "divider" as const },
             { key: "brush", label: "刷草稿" },
             { key: "quotas", label: "调用接口展示" },
@@ -435,7 +460,7 @@ export function PreviewDialog({
           <Empty
             description={
               selected?.collection
-                ? `这篇还没有成稿，写好放到 collections/${selected.collection}/article 后再预览。`
+                ? `这篇还没有成稿，写好放到 collections/${selected.review}/${selected.collection}/article 后再预览。`
                 : "这篇还没有成稿。"
             }
           />

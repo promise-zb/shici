@@ -7,9 +7,30 @@ import { findPairedCover, indexedArticleName, splitArticleFileName, toWorkspaceP
 import { readDraftMediaId } from "./draft-mark.js";
 import { articleFromSongciMarkdown, publishTitleFromMarkdown } from "./songci.js";
 
+export type ReviewState = "checked" | "unchecked";
+
+const REVIEW_ORDER: ReviewState[] = ["checked", "unchecked"];
+
+const PREFERRED = [
+  "shijing",
+  "chuci",
+  "hanshi",
+  "weijinshi",
+  "nanbeishi",
+  "songci300",
+  "songsi300",
+  "yuanci100",
+  "yuanshi100",
+  "yuanqu300",
+  "mingshi100",
+  "mingci50",
+];
+
 export interface SongciLibraryItem {
-  /** collections 下的目录名，例如 songci300。 */
+  /** 文集目录名，例如 songci300。 */
   collection: string;
+  /** checked 在 collections/checked，unchecked 在 collections/unchecked。 */
+  review: ReviewState;
   index: number;
   author: string;
   title: string;
@@ -21,7 +42,7 @@ export interface SongciLibraryItem {
   publishTitle?: string;
   /** 公众号草稿的 media_id。只存在文稿注释里，不进入正文。 */
   draftMediaId?: string;
-  /** 与成稿同名的封面，例如 collections/songci300/img/001-宴山亭·裁剪冰绡-赵佶.jpg。 */
+  /** 与成稿同名的封面，例如 collections/checked/songci300/img/001-宴山亭·裁剪冰绡-赵佶.jpg。 */
   coverPath?: string;
   /** 成稿文件创建时间，毫秒。 */
   createdAt?: number;
@@ -47,17 +68,37 @@ export interface SongciPreview {
 export async function listSongciLibrary(): Promise<SongciLibrary> {
   const root = workspaceRoot();
   const base = join(root, "collections");
-  let names: string[];
   try {
-    const entries = await readdir(base, { withFileTypes: true });
-    names = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+    await stat(base);
   } catch {
     throw new ArticleFormatError("找不到 collections 目录。");
   }
 
+  const found: Array<{ review: ReviewState; name: string }> = [];
+  for (const review of REVIEW_ORDER) {
+    let entries;
+    try {
+      entries = await readdir(join(base, review), { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      if (entry.isDirectory()) found.push({ review, name: entry.name });
+    }
+  }
+  found.sort((a, b) => {
+    const review = REVIEW_ORDER.indexOf(a.review) - REVIEW_ORDER.indexOf(b.review);
+    if (review !== 0) return review;
+    const left = PREFERRED.indexOf(a.name);
+    const right = PREFERRED.indexOf(b.name);
+    const order = (left === -1 ? PREFERRED.length : left) - (right === -1 ? PREFERRED.length : right);
+    if (order !== 0) return order;
+    return a.name.localeCompare(b.name, "zh");
+  });
+
   const items: SongciLibraryItem[] = [];
-  for (const name of names.toSorted((a, b) => a.localeCompare(b, "zh"))) {
-    items.push(...(await readCollection(root, name)));
+  for (const entry of found) {
+    items.push(...(await readCollection(root, entry.review, entry.name)));
   }
   if (items.length === 0) throw new ArticleFormatError("collections 里没有篇目表。");
 
@@ -68,17 +109,22 @@ export async function listSongciLibrary(): Promise<SongciLibrary> {
   };
 }
 
-async function readCollection(root: string, name: string): Promise<SongciLibraryItem[]> {
+async function readCollection(
+  root: string,
+  review: ReviewState,
+  name: string,
+): Promise<SongciLibraryItem[]> {
+  const dir = join(root, "collections", review, name);
   let table: string;
   try {
-    table = await readFile(join(root, "collections", name, "article-table.md"), "utf8");
+    table = await readFile(join(dir, "article-table.md"), "utf8");
   } catch {
     return [];
   }
 
   const names = new Set<string>();
   try {
-    for (const fileName of await readdir(join(root, "collections", name, "article"))) {
+    for (const fileName of await readdir(join(dir, "article"))) {
       if (fileName.endsWith(".md")) names.add(fileName);
     }
   } catch {
@@ -97,12 +143,13 @@ async function readCollection(root: string, name: string): Promise<SongciLibrary
     const legacy = `${title}-${author}.md`;
     const fileName = names.has(numbered) ? numbered : names.has(legacy) ? legacy : undefined;
     if (fileName) names.delete(fileName);
-    const path = fileName ? articlePath(name, fileName) : undefined;
+    const path = fileName ? articlePath(review, name, fileName) : undefined;
     const coverPath = path ? await coverForArticle(root, path) : undefined;
     const meta = path ? await articleMeta(root, path) : {};
     const times = path ? await articleTimes(root, path) : {};
     items.push({
       collection: name,
+      review,
       index,
       author,
       title,
@@ -117,12 +164,13 @@ async function readCollection(root: string, name: string): Promise<SongciLibrary
 
   for (const fileName of [...names].toSorted((a, b) => a.localeCompare(b, "zh"))) {
     const parsed = splitArticleFileName(fileName);
-    const path = articlePath(name, fileName);
+    const path = articlePath(review, name, fileName);
     const coverPath = await coverForArticle(root, path);
     const meta = await articleMeta(root, path);
     const times = await articleTimes(root, path);
     items.push({
       collection: name,
+      review,
       index: 0,
       author: parsed.author,
       title: parsed.title,
@@ -192,19 +240,21 @@ async function coverForArticle(root: string, article: string): Promise<string | 
   return cover ? toWorkspacePath(cover) : undefined;
 }
 
-function articlePath(collection: string, fileName: string): string {
-  return `collections/${collection}/article/${fileName}`;
+function articlePath(review: ReviewState, collection: string, fileName: string): string {
+  return `collections/${review}/${collection}/article/${fileName}`;
 }
 
 function assertArticleMarkdown(filePath: string): void {
   const collections = resolve(workspaceRoot(), "collections");
   const rel = relative(collections, filePath);
   const parts = rel.split(/[/\\]/);
-  const collection = parts[0];
-  const folder = parts[1];
-  const fileName = parts[2];
+  const review = parts[0];
+  const collection = parts[1];
+  const folder = parts[2];
+  const fileName = parts[3];
   if (
-    parts.length !== 3 ||
+    parts.length !== 4 ||
+    (review !== "checked" && review !== "unchecked") ||
     !collection ||
     collection.startsWith("..") ||
     folder !== "article" ||

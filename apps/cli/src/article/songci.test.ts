@@ -80,7 +80,7 @@ describe("宋词稿转草稿", () => {
   });
 
   it("现有三篇都能转成合法草稿字段", async () => {
-    const dir = join(workspaceRoot(), "collections/songci300/article");
+    const dir = join(workspaceRoot(), "collections/checked/songci300/article");
     const files = (await readdir(dir)).filter((name) => name.endsWith(".md"));
     assert.ok(files.length >= 3);
     for (const name of files) {
@@ -138,7 +138,7 @@ describe("宋词稿转草稿", () => {
   });
 
   it("元诗成稿按诗行居中，注释仍靠左", async () => {
-    const dir = join(workspaceRoot(), "collections/yuanshi100/article");
+    const dir = join(workspaceRoot(), "collections/unchecked/yuanshi100/article");
     const files = (await readdir(dir)).filter((name) => name.endsWith(".md"));
     assert.ok(files.length >= 1);
     for (const name of files) {
@@ -155,7 +155,7 @@ describe("宋词稿转草稿", () => {
   });
 
   it("宋诗成稿按诗行居中，注释仍靠左", async () => {
-    const dir = join(workspaceRoot(), "collections/songsi300/article");
+    const dir = join(workspaceRoot(), "collections/checked/songsi300/article");
     const files = (await readdir(dir)).filter((name) => name.endsWith(".md"));
     assert.ok(files.length >= 1);
     for (const name of files) {

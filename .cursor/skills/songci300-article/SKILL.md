@@ -1,7 +1,7 @@
 ---
 name: songci300-article
 description: >-
-  按唐圭璋笺注通行本撰写《宋词三百首》微信公众号鉴赏文，输出到 collections/songci300/article。
+  按唐圭璋笺注通行本撰写《宋词三百首》微信公众号鉴赏文，输出到 collections/checked/songci300/article。
   在用户要求生成、续写或修改宋词三百首文章，或提到 SongCi300、songci300、article-table、reference.md、宴山亭体例时使用。
 ---
 
@@ -11,11 +11,11 @@ description: >-
 
 ## 材料
 
-- 篇目与顺序：`collections/songci300/article-table.md`（编号｜作者｜词牌·起句）
-- 体例样本：`collections/songci300/reference.md`
+- 篇目与顺序：`collections/checked/songci300/article-table.md`（编号｜作者｜词牌·起句）
+- 体例样本：`collections/checked/songci300/reference.md`
 - 原文底本：朱孝臧编、唐圭璋笺注通行本
-- 输出目录：`collections/songci300/article/`
-- 封面目录：`collections/songci300/img/`
+- 输出目录：`collections/checked/songci300/article/`
+- 封面目录：`collections/checked/songci300/img/`
 - 文件名：`{三位编号}-{词牌}·{起句}-{作者}.md`。编号与篇目表一致，不足三位前面补 0。保留起句里的标点，例如 `003-苏幕遮·碧云天，黄叶地-范仲淹.md`
 - 封面文件名与成稿相同，扩展名为 `.jpg`，例如 `003-苏幕遮·碧云天，黄叶地-范仲淹.jpg`
 - 同名文件已存在时不覆盖，除非用户要求改这一篇
@@ -26,7 +26,7 @@ description: >-
 
 1. 没有错别字
 2. 罕见字多音字在注释中要有读音
-3. 文章格式参考 collections/songci300/reference.md
+3. 文章格式参考 collections/checked/songci300/reference.md
 
 ## 文章结构
 
@@ -65,7 +65,7 @@ description: >-
 
 只给已经写好的成稿配封面。画面按该词的意境来：3D 国漫质感，像三维动画长片的一帧，有体积光和立体材质，横幅 16:9。不要古画纸本，不写字、不落款、不盖印。
 
-封面放在 `collections/songci300/img/`，文件名与成稿同名、扩展名为 `.jpg`。写入草稿时，web 和命令行会按这个文件名自动用作封面，正文里不要插图，也不要加插图说明。
+封面放在 `collections/checked/songci300/img/`，文件名与成稿同名、扩展名为 `.jpg`。写入草稿时，web 和命令行会按这个文件名自动用作封面，正文里不要插图，也不要加插图说明。
 
 ## 注释与读音
 
@@ -116,7 +116,7 @@ description: >-
 ## 写完即查
 
 ```bash
-python3 .cursor/skills/songci300-article/scripts/check_article.py collections/songci300/article
+python3 .cursor/skills/songci300-article/scripts/check_article.py collections/checked/songci300/article
 ```
 
 有报错先改文章，再把本次文件名告诉用户。

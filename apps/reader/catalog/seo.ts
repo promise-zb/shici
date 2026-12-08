@@ -166,13 +166,24 @@ export function pieceJsonLd(origin: string, detail: CollectionDetail, piece: Pie
 }
 
 export function homeBody(collections: CollectionSummary[]): string {
-  const items = collections
-    .map(
-      (item) =>
-        `<li><a href="${escapeHtml(pagePath(item.id))}">${escapeHtml(item.title)}</a>（${item.count} 篇）</li>`,
-    )
+  const groups = [
+    ["checked", "已检查"],
+    ["unchecked", "未检查"],
+  ] as const;
+  const sections = groups
+    .map(([review, label]) => {
+      const items = collections
+        .filter((item) => item.review === review)
+        .map(
+          (item) =>
+            `<li><a href="${escapeHtml(pagePath(item.id))}">${escapeHtml(item.title)}</a>（${item.count} 篇）</li>`,
+        )
+        .join("");
+      if (!items) return "";
+      return `<h2>${label}</h2><ul>${items}</ul>`;
+    })
     .join("");
-  return `<article class="seo-snapshot"><h1>${SITE_NAME}</h1><p>${escapeHtml(SITE_DESCRIPTION)}</p><ul>${items}</ul></article>`;
+  return `<article class="seo-snapshot"><h1>${SITE_NAME}</h1><p>${escapeHtml(SITE_DESCRIPTION)}</p>${sections}</article>`;
 }
 
 export function collectionBody(detail: CollectionDetail): string {

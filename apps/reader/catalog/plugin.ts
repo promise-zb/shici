@@ -3,7 +3,7 @@ import { cp, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import type { ServerResponse } from "node:http";
 import { extname, join, sep } from "node:path";
 import type { Connect, Plugin } from "vite";
-import { buildCollection, buildIndex } from "./load.ts";
+import { buildCollection, buildIndex, locateCollection } from "./load.ts";
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -111,12 +111,15 @@ export function collectionsPlugin(workspaceRoot: string): Plugin {
         entries.push({ path: pagePath(detail.id) });
         for (const piece of detail.pieces) entries.push({ path: pagePath(detail.id, piece.id) });
         await writeFile(join(dataDir, `${item.id}.json`), JSON.stringify(detail));
-        try {
-          await cp(join(collectionsRoot, item.id, "img"), join(outDir, "media", item.id), {
-            recursive: true,
-          });
-        } catch {
-          // 这套还没有封面目录。
+        const located = await locateCollection(collectionsRoot, item.id);
+        if (located) {
+          try {
+            await cp(join(located.dir, "img"), join(outDir, "media", item.id), {
+              recursive: true,
+            });
+          } catch {
+            // 这套还没有封面目录。
+          }
         }
         console.log(`[collections] ${item.title} ${detail.pieces.length} 篇`);
       }
@@ -290,7 +293,13 @@ async function sendImage(
     res.end();
     return;
   }
-  const imgDir = join(collectionsRoot, id, "img");
+  const located = await locateCollection(collectionsRoot, id);
+  if (!located) {
+    res.statusCode = 404;
+    res.end();
+    return;
+  }
+  const imgDir = join(located.dir, "img");
   let root: string;
   try {
     root = await realpath(imgDir);

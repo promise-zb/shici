@@ -27,7 +27,7 @@ export function App() {
             <Link className="site-name" to="/">
               诗文集
             </Link>
-            <p className="site-note">先秦至隋诗、宋词、宋诗、元词、元诗、元曲与明清诗词</p>
+            <p className="site-note">宋词、宋诗已经检查完毕，其余各集还在核对</p>
           </header>
           <main>
             <Routes>
@@ -44,7 +44,8 @@ export function App() {
 
 function HomePage() {
   const index = useIndex();
-  const first = index.data?.collections[0];
+  const first =
+    index.data?.collections.find((item) => item.review === "checked") ?? index.data?.collections[0];
   if (index.loading) return <Loading label="正在读取文集" />;
   if (index.error || !first) return <LoadError message={index.error ?? "还没有文集"} />;
   return <Navigate to={`/${first.id}`} replace />;

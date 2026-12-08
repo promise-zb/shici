@@ -121,6 +121,13 @@ body {
   background: transparent;
 }
 
+.collection-menu.ant-menu .ant-menu-item-group-title {
+  padding: 14px 16px 4px;
+  color: #8a7b68;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
 .collection-menu.ant-menu .ant-menu-item {
   width: calc(100% - 16px);
   height: auto;

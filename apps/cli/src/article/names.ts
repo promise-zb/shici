@@ -6,7 +6,7 @@ import { resolveWorkspaceFile, workspaceRoot } from "../root.js";
 const COVER_EXTENSIONS = [".jpg", ".jpeg", ".png", ".gif"] as const;
 
 /** 只允许读某一套文稿的封面，避免把文章或其他文件当成图片。 */
-const COVER_PATH = /^collections\/[^/]+\/img\/[^/]+\.(jpg|jpeg|png|gif)$/iu;
+const COVER_PATH = /^collections\/(?:checked|unchecked)\/[^/]+\/img\/[^/]+\.(jpg|jpeg|png|gif)$/iu;
 
 export function indexedArticleName(index: number, title: string, author: string): string {
   return `${String(index).padStart(3, "0")}-${title}-${author}.md`;

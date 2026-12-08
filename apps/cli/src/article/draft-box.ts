@@ -32,7 +32,7 @@ interface DraftWalk {
   pages: Map<number, DraftBoxItem[]>;
 }
 
-const ARTICLE_PATH = /^collections\/[^/]+\/article\/[^/]+\.md$/u;
+const ARTICLE_PATH = /^collections\/(?:checked|unchecked)\/[^/]+\/article\/[^/]+\.md$/u;
 const MEDIA_ID = /^[A-Za-z0-9_-]{8,256}$/u;
 const EMPTY: DraftBoxSnapshot = { total_count: 0, items: [] };
 

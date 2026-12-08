@@ -1,7 +1,15 @@
 import { access, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { kindOf, parseArticle, parseTableHeader } from "./parse.ts";
-import type { CollectionDetail, CollectionIndex, CollectionSummary, Piece } from "./types.ts";
+import type {
+  CollectionDetail,
+  CollectionIndex,
+  CollectionSummary,
+  Piece,
+  ReviewState,
+} from "./types.ts";
+
+const REVIEW_ORDER: ReviewState[] = ["checked", "unchecked"];
 
 const PREFERRED = [
   "shijing",
@@ -21,40 +29,50 @@ const PREFERRED = [
 const COVER_EXTENSIONS = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
 
 export async function buildIndex(collectionsRoot: string): Promise<CollectionIndex> {
-  let entries;
   try {
-    entries = await readdir(collectionsRoot, { withFileTypes: true });
+    await access(collectionsRoot);
   } catch {
     throw new Error(`找不到文集目录：${collectionsRoot}`);
   }
 
   const collections: CollectionSummary[] = [];
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
-    const tablePath = join(collectionsRoot, entry.name, "article-table.md");
-    let table: string;
+  for (const review of REVIEW_ORDER) {
+    let entries;
     try {
-      table = await readFile(tablePath, "utf8");
+      entries = await readdir(join(collectionsRoot, review), { withFileTypes: true });
     } catch {
       continue;
     }
-    const header = parseTableHeader(table);
-    let count = 0;
-    try {
-      const files = await readdir(join(collectionsRoot, entry.name, "article"));
-      count = files.filter((name) => name.endsWith(".md")).length;
-    } catch {
-      count = 0;
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+      const dir = join(collectionsRoot, review, entry.name);
+      let table: string;
+      try {
+        table = await readFile(join(dir, "article-table.md"), "utf8");
+      } catch {
+        continue;
+      }
+      const header = parseTableHeader(table);
+      let count = 0;
+      try {
+        const files = await readdir(join(dir, "article"));
+        count = files.filter((name) => name.endsWith(".md")).length;
+      } catch {
+        count = 0;
+      }
+      collections.push({
+        id: entry.name,
+        title: header.title || entry.name,
+        blurb: header.blurb,
+        count,
+        review,
+      });
     }
-    collections.push({
-      id: entry.name,
-      title: header.title || entry.name,
-      blurb: header.blurb,
-      count,
-    });
   }
 
   collections.sort((a, b) => {
+    const review = REVIEW_ORDER.indexOf(a.review) - REVIEW_ORDER.indexOf(b.review);
+    if (review !== 0) return review;
     const left = orderOf(a.id);
     const right = orderOf(b.id);
     if (left !== right) return left - right;
@@ -63,12 +81,30 @@ export async function buildIndex(collectionsRoot: string): Promise<CollectionInd
   return { collections };
 }
 
+export async function locateCollection(
+  collectionsRoot: string,
+  id: string,
+): Promise<{ dir: string; review: ReviewState } | undefined> {
+  if (!/^[A-Za-z0-9_-]+$/u.test(id)) return undefined;
+  for (const review of REVIEW_ORDER) {
+    const dir = join(collectionsRoot, review, id);
+    try {
+      await access(join(dir, "article-table.md"));
+      return { dir, review };
+    } catch {
+      // 换下一个分组。
+    }
+  }
+  return undefined;
+}
+
 export async function buildCollection(
   collectionsRoot: string,
   id: string,
 ): Promise<CollectionDetail | undefined> {
-  if (!/^[A-Za-z0-9_-]+$/u.test(id)) return undefined;
-  const dir = join(collectionsRoot, id);
+  const located = await locateCollection(collectionsRoot, id);
+  if (!located) return undefined;
+  const { dir, review } = located;
   let table: string;
   try {
     table = await readFile(join(dir, "article-table.md"), "utf8");
@@ -116,6 +152,7 @@ export async function buildCollection(
     title: header.title || id,
     blurb: header.blurb,
     kind: kindOf(header.title, id),
+    review,
     pieces,
   };
 }

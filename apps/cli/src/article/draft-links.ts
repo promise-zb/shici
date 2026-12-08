@@ -22,7 +22,7 @@ export interface ArticleLinkInput {
   draftMediaId?: string;
 }
 
-const ARTICLE_PATH = /^collections\/[^/]+\/article\/[^/]+\.md$/u;
+const ARTICLE_PATH = /^collections\/(?:checked|unchecked)\/[^/]+\/article\/[^/]+\.md$/u;
 const LINK_TTL_MS = 10_000;
 
 let libraryCache: { at: number; articles: ArticleLinkInput[] } | null = null;

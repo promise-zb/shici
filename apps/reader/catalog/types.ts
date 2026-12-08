@@ -1,10 +1,13 @@
 export type PieceKind = "shi" | "ci" | "qu";
 
+export type ReviewState = "checked" | "unchecked";
+
 export interface CollectionSummary {
   id: string;
   title: string;
   blurb: string;
   count: number;
+  review: ReviewState;
 }
 
 export interface CollectionIndex {
@@ -29,5 +32,6 @@ export interface CollectionDetail {
   title: string;
   blurb: string;
   kind: PieceKind;
+  review: ReviewState;
   pieces: Piece[];
 }

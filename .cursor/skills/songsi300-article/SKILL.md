@@ -1,7 +1,7 @@
 ---
 name: songsi300-article
 description: >-
-  按金性尧选注通行本撰写《宋诗三百首》微信公众号鉴赏文，输出到 collections/songsi300/article。
+  按金性尧选注通行本撰写《宋诗三百首》微信公众号鉴赏文，输出到 collections/checked/songsi300/article。
   在用户要求生成、续写或修改宋诗三百首文章，或提到 SongSi300、songsi300、宋诗三百首时使用。
 ---
 
@@ -11,11 +11,11 @@ description: >-
 
 ## 材料
 
-- 篇目与顺序：`collections/songsi300/article-table.md`（编号｜作者｜篇目·起句）
-- 体例样本：`collections/songsi300/reference.md`
+- 篇目与顺序：`collections/checked/songsi300/article-table.md`（编号｜作者｜篇目·起句）
+- 体例样本：`collections/checked/songsi300/reference.md`
 - 原文底本：金性尧选注通行本
-- 输出目录：`collections/songsi300/article/`
-- 封面目录：`collections/songsi300/img/`
+- 输出目录：`collections/checked/songsi300/article/`
+- 封面目录：`collections/checked/songsi300/img/`
 - 文件名：`{三位编号}-{篇名}·{起句}-{作者}.md`。编号与篇目表一致，不足三位前面补 0。保留起句里的标点
 - 封面文件名与成稿相同，扩展名为 `.jpg`
 - 同名文件已存在时不覆盖，除非用户要求改这一篇
@@ -26,7 +26,7 @@ description: >-
 
 1. 没有错别字
 2. 罕见字多音字在注释中要有读音
-3. 文章格式参考 collections/songsi300/reference.md
+3. 文章格式参考 collections/checked/songsi300/reference.md
 
 ## 文章结构
 
@@ -64,7 +64,7 @@ description: >-
 
 只给已经写好的成稿配封面。画面按该诗的意境来：宋人山水或院体设色，横幅 16:9，不写字、不落款、不盖印。
 
-封面放在 `collections/songsi300/img/`，文件名与成稿同名、扩展名为 `.jpg`。正文里不要插图，也不要加插图说明。
+封面放在 `collections/checked/songsi300/img/`，文件名与成稿同名、扩展名为 `.jpg`。正文里不要插图，也不要加插图说明。
 
 ## 注释与读音
 
@@ -105,7 +105,7 @@ description: >-
 ## 写完即查
 
 ```bash
-python3 .cursor/skills/songsi300-article/scripts/check_article.py collections/songsi300/article
+python3 .cursor/skills/songsi300-article/scripts/check_article.py collections/checked/songsi300/article
 ```
 
 有报错先改文章，再把本次文件名告诉用户。

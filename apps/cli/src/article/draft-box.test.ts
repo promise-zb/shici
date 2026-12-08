@@ -15,7 +15,7 @@ import {
   type DraftBoxSnapshot,
 } from "./draft-box.js";
 
-const pathA = "collections/songci300/article/003-苏幕遮·碧云天，黄叶地-范仲淹.md";
+const pathA = "collections/checked/songci300/article/003-苏幕遮·碧云天，黄叶地-范仲淹.md";
 const empty: DraftBoxSnapshot = { total_count: 0, items: [] };
 
 describe("草稿箱本地快照", () => {
