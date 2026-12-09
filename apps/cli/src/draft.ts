@@ -148,9 +148,7 @@ function compactArticle(article: DraftArticleInput): DraftArticleInput {
     ...(article.author ? { author: article.author } : {}),
     ...(article.digest ? { digest: article.digest } : {}),
     ...(article.content_source_url ? { content_source_url: article.content_source_url } : {}),
-    ...(article.need_open_comment !== undefined
-      ? { need_open_comment: article.need_open_comment }
-      : {}),
+    need_open_comment: article.need_open_comment ?? 1,
     ...(article.only_fans_can_comment !== undefined
       ? { only_fans_can_comment: article.only_fans_can_comment }
       : {}),

@@ -1,7 +1,7 @@
 ---
 name: yuanqu300-article
 description: >-
-  按任中敏、卢前选编通行本撰写《元曲三百首》微信公众号鉴赏文，输出到 collections/unchecked/yuanqu300/article。
+  按任中敏、卢前选编通行本撰写《元曲三百首》微信公众号鉴赏文，输出到 collections/checked/yuanqu300/article。
   在用户要求生成、续写或修改元曲三百首文章，或提到 YuanQu300、yuanqu300、元曲三百首时使用。
 ---
 
@@ -11,11 +11,11 @@ description: >-
 
 ## 材料
 
-- 篇目与顺序：`collections/unchecked/yuanqu300/article-table.md`（编号｜作者｜宫调·曲牌·题目或起句）
-- 体例样本：`collections/unchecked/yuanqu300/reference.md`
+- 篇目与顺序：`collections/checked/yuanqu300/article-table.md`（编号｜作者｜宫调·曲牌·题目或起句）
+- 体例样本：`collections/checked/yuanqu300/reference.md`
 - 原文底本：任中敏、卢前选编通行本
-- 输出目录：`collections/unchecked/yuanqu300/article/`
-- 封面目录：`collections/unchecked/yuanqu300/img/`
+- 输出目录：`collections/checked/yuanqu300/article/`
+- 封面目录：`collections/checked/yuanqu300/img/`
 - 文件名：`{三位编号}-{宫调·曲牌·题目或起句}-{作者}.md`。编号与篇目表一致，不足三位前面补 0。保留起句里的标点，例如 `006-南吕·干荷叶·干荷叶，色苍苍-刘秉忠.md`
 - 封面文件名与成稿相同，扩展名为 `.jpg`
 - 同名文件已存在时不覆盖，除非用户要求改这一篇
@@ -26,7 +26,7 @@ description: >-
 
 1. 没有错别字
 2. 罕见字多音字在注释中要有读音
-3. 文章格式参考 collections/unchecked/yuanqu300/reference.md
+3. 文章格式参考 collections/checked/yuanqu300/reference.md
 
 ## 文章结构
 
@@ -63,7 +63,7 @@ description: >-
 
 只给已经写好的成稿配封面，并且只在用户要求配图时才做。画面按该曲的意境来：3D 国漫质感，像三维动画长片的一帧，有体积光和立体材质，横幅 16:9。不要古画纸本，不写字、不落款、不盖印。
 
-封面放在 `collections/unchecked/yuanqu300/img/`，文件名与成稿同名、扩展名为 `.jpg`。写入草稿时，web 和命令行会按这个文件名自动用作封面，正文里不要插图，也不要加插图说明。
+封面放在 `collections/checked/yuanqu300/img/`，文件名与成稿同名、扩展名为 `.jpg`。写入草稿时，web 和命令行会按这个文件名自动用作封面，正文里不要插图，也不要加插图说明。
 
 ## 注释与读音
 
@@ -113,7 +113,7 @@ description: >-
 ## 写完即查
 
 ```bash
-python3 .cursor/skills/yuanqu300-article/scripts/check_article.py collections/unchecked/yuanqu300/article
+python3 .cursor/skills/yuanqu300-article/scripts/check_article.py collections/checked/yuanqu300/article
 ```
 
 有报错先改文章，再把本次文件名告诉用户。

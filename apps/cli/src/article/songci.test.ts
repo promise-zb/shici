@@ -31,6 +31,7 @@ describe("宋词稿转草稿", () => {
     assert.ok(charLength(prepared.article.title) <= 32);
     assert.equal(prepared.notes.length, 0);
     assert.equal(prepared.article.digest, "杏花像剪裁好的洁白薄绢。");
+    assert.equal(prepared.article.need_open_comment, 1);
     assert.match(prepared.article.content, /font-size:17px;/);
     assert.match(
       prepared.article.content,
@@ -138,7 +139,7 @@ describe("宋词稿转草稿", () => {
   });
 
   it("元诗成稿按诗行居中，注释仍靠左", async () => {
-    const dir = join(workspaceRoot(), "collections/unchecked/yuanshi100/article");
+    const dir = join(workspaceRoot(), "collections/checked/yuanshi100/article");
     const files = (await readdir(dir)).filter((name) => name.endsWith(".md"));
     assert.ok(files.length >= 1);
     for (const name of files) {

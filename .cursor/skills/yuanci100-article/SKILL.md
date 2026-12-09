@@ -1,7 +1,7 @@
 ---
 name: yuanci100-article
 description: >-
-  按唐圭璋编《全金元词》撰写《元词一百首》微信公众号鉴赏文，输出到 collections/unchecked/yuanci100/article。
+  按唐圭璋编《全金元词》撰写《元词一百首》微信公众号鉴赏文，输出到 collections/checked/yuanci100/article。
   在用户要求生成、续写或修改元词一百首文章，或提到 YuanCi100、yuanci100、元词一百首时使用。
 ---
 
@@ -11,11 +11,11 @@ description: >-
 
 ## 材料
 
-- 篇目与顺序：`collections/unchecked/yuanci100/article-table.md`（编号｜作者｜词牌·词题或起句）
-- 体例样本：`collections/unchecked/yuanci100/reference.md`
+- 篇目与顺序：`collections/checked/yuanci100/article-table.md`（编号｜作者｜词牌·词题或起句）
+- 体例样本：`collections/checked/yuanci100/reference.md`
 - 原文底本：唐圭璋编《全金元词》
-- 输出目录：`collections/unchecked/yuanci100/article/`
-- 封面目录：`collections/unchecked/yuanci100/img/`
+- 输出目录：`collections/checked/yuanci100/article/`
+- 封面目录：`collections/checked/yuanci100/img/`
 - 文件名：`{三位编号}-{篇目表第三列}-{作者}.md`。编号与篇目表一致，不足三位前面补 0。第三列已写词题的用词题，已写起句的用起句，不要改成另一套叫法
 - 封面文件名与成稿相同，扩展名为 `.jpg`
 - 同名文件已存在时不覆盖，除非用户要求改这一篇
@@ -26,7 +26,7 @@ description: >-
 
 1. 没有错别字
 2. 罕见字多音字在注释中要有读音
-3. 文章格式参考 collections/unchecked/yuanci100/reference.md
+3. 文章格式参考 collections/checked/yuanci100/reference.md
 
 ## 文章结构
 
@@ -65,7 +65,7 @@ description: >-
 
 只给已经写好的成稿配封面，而且只在用户要求生成图片时才配。画面按该词的意境来：水彩、水墨，横幅 16:9，和本集已有封面同一路画风。不写字、不落款、不盖印。季节、时辰和词里的主要场景要对上。
 
-封面放在 `collections/unchecked/yuanci100/img/`，文件名与成稿同名、扩展名为 `.jpg`。写入草稿时，web 和命令行会按这个文件名自动用作封面，正文里不要插图，也不要加插图说明。
+封面放在 `collections/checked/yuanci100/img/`，文件名与成稿同名、扩展名为 `.jpg`。写入草稿时，web 和命令行会按这个文件名自动用作封面，正文里不要插图，也不要加插图说明。
 
 ## 注释与读音
 
@@ -108,7 +108,7 @@ description: >-
 ## 写完即查
 
 ```bash
-python3 .cursor/skills/yuanci100-article/scripts/check_article.py collections/unchecked/yuanci100/article
+python3 .cursor/skills/yuanci100-article/scripts/check_article.py collections/checked/yuanci100/article
 ```
 
 有报错先改文章，再把本次文件名告诉用户。

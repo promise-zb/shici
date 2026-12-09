@@ -67,6 +67,7 @@ export function articleFromSongciMarkdown(
       title,
       content,
       thumb_media_id: options.thumbMediaId,
+      need_open_comment: 1,
       ...(options.author ? { author: options.author } : {}),
       ...(digest ? { digest } : {}),
       ...(options.contentSourceUrl ? { content_source_url: options.contentSourceUrl } : {}),

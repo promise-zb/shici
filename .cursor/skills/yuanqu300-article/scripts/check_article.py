@@ -76,7 +76,7 @@ def check(path: Path, names: set[str]) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    root = Path(argv[1] if len(argv) > 1 else "collections/unchecked/yuanqu300/article")
+    root = Path(argv[1] if len(argv) > 1 else "collections/checked/yuanqu300/article")
     files = sorted(root.glob("*.md"))
     if not files:
         print(f"未找到文章：{root}")
